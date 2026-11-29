@@ -16,14 +16,6 @@ python scripts/watch.py          # watch an episode in the SUMO GUI (see --help 
 ```
 `SUMO_HOME` is set automatically from the pip-installed `eclipse-sumo`.
 
-### Switching to CPU-only PyTorch
-If `pip list | grep -iE 'nvidia|cuda'` shows packages, you have the CUDA build. Replace it (inside the activated venv):
-```bash
-pip uninstall -y torch triton $(pip list --format=freeze | grep -iE '^(nvidia-|cuda-)' | cut -d= -f1)
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-python -c "import torch; print(torch.__version__, torch.cuda.is_available())"   # expect "...+cpu False"
-pip cache purge                                                                # frees the cached CUDA wheels
-```
 
 ## Watching an episode (SUMO GUI)
 `scripts/watch.py` plays one episode in SUMO's viewer, so you can see the cars, the signals and the disruption. It works on any OS with a display; on WSL2 it needs WSLg. Details of all options and requirements are in the file itself.
