@@ -6,9 +6,10 @@ A scenario describes one episode:
   * at most one disruption that starts at `disrupt_time`.
 
 `write_route_file()` turns a scenario into a SUMO .rou.xml file. Surges and
-direction flips are encoded directly as time-varying flows. Lane closures
-cannot be expressed in a route file, so they are applied at run time by
-`traffic_env.AdaptiveTrafficEnv` through TraCI.
+direction flips are encoded directly as time-varying flows. Lane closures and
+sensor failures cannot be expressed in a route file, so they are applied at run
+time by `traffic_env.AdaptiveTrafficEnv` (lane closures through TraCI, sensor
+failures by blanking the controller's observation).
 """
 from __future__ import annotations
 
@@ -46,9 +47,9 @@ CONGESTION_LEVELS = {  # nominal v/c
     "oversaturated": 1.05,
 }
 
-DISRUPTIONS = ("none", "surge", "flip", "lane_closure")
+DISRUPTIONS = ("none", "surge", "flip", "lane_closure", "sensor_failure")
 TRAIN_DISRUPTIONS = ("none", "surge", "flip")
-TEST_DISRUPTIONS = ("lane_closure",)  # held out: never seen in training
+TEST_DISRUPTIONS = ("lane_closure", "sensor_failure")  # held out: never seen in training
 
 
 @dataclass
@@ -57,10 +58,11 @@ class Scenario:
     ns_share: float = 0.5            # share of total demand on the N-S axis
     disruption: str = "none"         # one of DISRUPTIONS
     disrupt_time: int = 1200         # simulation second when the disruption starts
-    disrupt_duration: int = 1200     # seconds (surge / lane closure); flips are permanent
+    disrupt_duration: int = 1200     # seconds (surge / lane closure / sensor failure); flips are permanent
     surge_factor: float = 1.6        # demand multiplier during a surge
     closed_approach: str = "n"       # lane closure: which approach loses a lane
     closed_lane: int = 1             # lane index closed (1 = straight-only lane)
+    failed_approach: str = "n"       # sensor failure: every detector on this approach reads 0
     horizon: int = 3600              # episode length in simulated seconds
     seed: int = 0                    # seed used for SUMO's random arrivals
 
@@ -69,7 +71,7 @@ class Scenario:
 
     @property
     def disrupt_end(self) -> Optional[int]:
-        if self.disruption in ("surge", "lane_closure"):
+        if self.disruption in ("surge", "lane_closure", "sensor_failure"):
             return min(self.horizon, self.disrupt_time + self.disrupt_duration)
         return None
 
@@ -102,6 +104,10 @@ def sample_scenario(
     else:
         ns_share = float(rng.uniform(0.4, 0.6))
 
+    # drawn only for sensor failures, so the sequence of *training* scenarios for a
+    # given seed is the same as before this disruption existed
+    failed_approach = str(rng.choice(APPROACHES)) if disruption == "sensor_failure" else "n"
+
     return Scenario(
         vc=vc,
         ns_share=ns_share,
@@ -111,9 +117,28 @@ def sample_scenario(
         surge_factor=float(rng.uniform(1.4, 1.9)),
         closed_approach=str(rng.choice(APPROACHES)),
         closed_lane=1,
+        failed_approach=failed_approach,
         horizon=horizon,
         seed=int(rng.integers(0, 2**31 - 1)),
     )
+
+
+def eval_suite(seeds=(100, 101, 102, 103, 104), horizon: int = 3600) -> dict[str, list[Scenario]]:
+    """Fixed evaluation scenarios used by scripts/evaluate.py and scripts/probe_memory.py.
+
+    Heavy-ish traffic (v/c 0.7), disruption at minute 20 lasting 15 min (flips are
+    permanent). The held-out disruptions hit the busier N-S axis so that they bite.
+    Seeds only change the random arrivals; every controller sees the same episodes.
+    """
+    common = dict(vc=0.7, disrupt_time=1200, disrupt_duration=900, horizon=horizon)
+    return {
+        "surge": [Scenario(disruption="surge", surge_factor=1.6, ns_share=0.5, seed=s, **common) for s in seeds],
+        "flip": [Scenario(disruption="flip", ns_share=0.75, seed=s, **common) for s in seeds],
+        "lane_closure": [Scenario(disruption="lane_closure", ns_share=0.65, closed_approach="n",
+                                  seed=s, **common) for s in seeds],
+        "sensor_failure": [Scenario(disruption="sensor_failure", ns_share=0.65, failed_approach="n",
+                                    seed=s, **common) for s in seeds],
+    }
 
 
 # --------------------------------------------------------------------------
@@ -140,7 +165,7 @@ def demand_segments(sc: Scenario) -> list[tuple[int, int, dict[str, float]]]:
     if sc.disruption == "flip":
         flipped = _approach_vph(sc.vc, 1 - sc.ns_share)
         return [(0, t0, base), (t0, T, flipped)]
-    # "none" and "lane_closure" keep demand constant
+    # "none", "lane_closure" and "sensor_failure" keep demand constant
     return [(0, T, base)]
 
 

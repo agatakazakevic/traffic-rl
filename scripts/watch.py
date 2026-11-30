@@ -6,16 +6,18 @@
     python scripts/watch.py --model runs/ppo.zip              # a trained SB3 model (PPO or RecurrentPPO)
 
 Options (all optional):
-    --disruption        none | surge | flip | lane_closure            (default: surge)
+    --disruption        none | surge | flip | lane_closure | sensor_failure (default: surge)
     --vc                congestion level, nominal v/c ratio:          (default: 0.6)
                         0.30 light, 0.55 moderate, 0.80 heavy, 1.05 oversaturated
     --policy            fixed (fixed-time plan) | random              (default: fixed)
                         ignored when --model is given
     --model             path to a trained Stable-Baselines3 .zip, PPO or RecurrentPPO
-    --horizon           episode length in simulated seconds           (default: 1800)
+    --sensing           what the model can see: full | detector range in m, e.g. 50
+                        must match what the model was trained with  (default: full)
+    --horizon          episode length in simulated seconds           (default: 1800)
     --disrupt-time      when the disruption starts, in seconds        (default: 300)
                         early on purpose, so you don't wait long to see it
-    --disrupt-duration  how long a surge / lane closure lasts, in s   (default: 600)
+    --disrupt-duration  how long a surge / lane closure / sensor failure lasts, in s (default: 600)
                         flips are permanent
     --delay             playback speed: real ms per simulated second  (default: 100)
                         0 = as fast as possible
@@ -71,6 +73,8 @@ def main():
     ap.add_argument("--policy", choices=["fixed", "random"], default="fixed",
                     help="ignored when --model is given")
     ap.add_argument("--model", help="path to a trained SB3 model .zip")
+    ap.add_argument("--sensing", default="full",
+                    help='"full" or a detector range in metres; must match the model (default: full)')
     ap.add_argument("--horizon", type=int, default=1800, help="episode length in simulated seconds")
     ap.add_argument("--disrupt-time", type=int, default=300)
     ap.add_argument("--disrupt-duration", type=int, default=600)
@@ -90,7 +94,9 @@ def main():
 
     model = load_model(args.model) if args.model else None
     fixed = model is None and args.policy == "fixed"
-    env = make_env(scenario=scenario, horizon=args.horizon, fixed_ts=fixed, use_gui=True)
+    sensing_range = None if args.sensing == "full" else float(args.sensing)
+    env = make_env(scenario=scenario, horizon=args.horizon, fixed_ts=fixed, use_gui=True,
+                   sensing_range=sensing_range)
 
     obs, info = env.reset()
     controller = "model " + args.model if model else args.policy
@@ -98,6 +104,10 @@ def main():
     if scenario.disruption == "lane_closure":
         print(f"Lane closure on approach '{scenario.closed_approach}' "
               f"from t={scenario.disrupt_time}s to t={scenario.disrupt_end}s")
+    if scenario.disruption == "sensor_failure":
+        print(f"Detectors on approach '{scenario.failed_approach}' read 0 "
+              f"from t={scenario.disrupt_time}s to t={scenario.disrupt_end}s "
+              "(only the controller is affected; fixed-time ignores sensors)")
 
     lstm_state, episode_start = None, True
     done, was_disrupted = False, False

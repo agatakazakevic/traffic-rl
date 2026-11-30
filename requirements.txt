@@ -1,8 +1,12 @@
-eclipse-sumo>=1.20
-libsumo>=1.20
+# Exact versions: every laptop in a sweep must train with the same software,
+# or results are not comparable (a different SUMO can change how cars behave).
+# Linux: install the CPU-only torch first, see README.
+eclipse-sumo==1.28.0
+libsumo==1.28.0
 sumo-rl==1.4.5
-stable-baselines3>=2.3
-sb3-contrib>=2.3
-gymnasium
-numpy
+stable-baselines3==2.9.2
+sb3-contrib==2.9.2
+torch==2.15.0
+gymnasium==1.4.0
+numpy==2.5.4
 matplotlib

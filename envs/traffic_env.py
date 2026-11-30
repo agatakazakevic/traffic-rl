@@ -4,6 +4,9 @@ Wraps sumo-rl's SumoEnvironment (single agent, one intersection) and adds:
   * a new random scenario every episode (congestion level, direction split,
     one disruption at a random time) -- see envs/scenarios.py
   * lane closures applied live through TraCI
+  * sensor failures: the detectors of one approach read 0 for a while
+    (applied to the observation only; the traffic itself is unchanged)
+  * a maximum green time (sumo-rl accepts `max_green` but ignores it)
   * a per-step history of traffic metrics, returned in `info` at the end of
     the episode, so every method is evaluated with the same numbers
 
@@ -22,6 +25,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+import xml.etree.ElementTree as ET
 from typing import Optional
 
 import gymnasium as gym
@@ -45,13 +49,19 @@ from .observations import make_detector_observation  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NET_FILE = os.path.join(ROOT, "nets", "single-4way", "intersection.net.xml")
 
+# Signal states of the fixed-time program, in order: green, yellow, green, yellow, ...
+# Used to report the phase from the lights actually shown. SUMO's phase index cannot
+# be used for that: sumo-rl sets the lights directly, so for an RL agent the index
+# stays 0 all episode. The agent's states (green and yellow) are the same strings.
+PHASE_STATES = [p.get("state") for p in ET.parse(NET_FILE).getroot().find("tlLogic").findall("phase")]
+
 
 class AdaptiveTrafficEnv(gym.Wrapper):
     """One intersection, one disruption per episode.
 
     Args:
         split: "train" samples surge / flip / no disruption; "test" samples
-            held-out disruptions (lane closure). Ignored if `scenario` is set.
+            held-out disruptions (lane closure, sensor failure). Ignored if `scenario` is set.
         scenario: if given, every episode uses this exact scenario.
         horizon: episode length in simulated seconds.
         delta_time: seconds between agent decisions.
@@ -99,7 +109,7 @@ class AdaptiveTrafficEnv(gym.Wrapper):
             delta_time=delta_time,
             yellow_time=3,
             min_green=5,
-            max_green=60,
+            max_green=60,  # ignored by sumo-rl; enforced in step() below
             reward_fn=reward_fn,
             fixed_ts=fixed_ts,
             use_gui=use_gui,
@@ -119,6 +129,8 @@ class AdaptiveTrafficEnv(gym.Wrapper):
         self._closure_on = False
         self._teleports = 0
         self._arrived = 0
+        self._forced = 0
+        self._failed_idx: Optional[np.ndarray] = None  # observation entries blanked by a sensor failure
 
         # sumo-rl advances SUMO several seconds per agent step; count arrivals
         # and teleports after every single simulation second
@@ -153,6 +165,28 @@ class AdaptiveTrafficEnv(gym.Wrapper):
             self.sumo.lane.setDisallowed(self._closed_lane_id(), [])
             self._closure_on = False
 
+    def _sensor_failure_indices(self) -> np.ndarray:
+        """Observation entries (occupancy and queue) of the failed approach's lanes."""
+        ts = self.env.unwrapped.traffic_signals[self.env.unwrapped.ts_ids[0]]
+        offset = ts.num_green_phases + 1  # after the phase one-hot and the min-green flag
+        n_lanes = len(ts.lanes)
+        lanes = [i for i, lane in enumerate(ts.lanes) if lane.startswith(f"{self.scenario.failed_approach}_t_")]
+        return np.array([offset + i for i in lanes] + [offset + n_lanes + i for i in lanes])
+
+    def _apply_sensor_failure(self, obs: np.ndarray, t: float) -> np.ndarray:
+        if self.scenario.disruption != "sensor_failure" or not self._disruption_active(t):
+            return obs
+        if self._failed_idx is None:
+            self._failed_idx = self._sensor_failure_indices()
+        obs = np.array(obs, copy=True)
+        obs[self._failed_idx] = 0.0  # a dead detector reports an empty lane
+        return obs
+
+    def _current_phase(self) -> int:
+        """Index into PHASE_STATES of the lights shown now (even = green, odd = yellow); -1 if unknown."""
+        state = self.sumo.trafficlight.getRedYellowGreenState(self.env.unwrapped.ts_ids[0])
+        return PHASE_STATES.index(state) if state in PHASE_STATES else -1
+
     def _record(self, t: float, info: dict) -> None:
         sim = self.sumo.simulation
         self.history.append(
@@ -164,8 +198,9 @@ class AdaptiveTrafficEnv(gym.Wrapper):
                 "mean_speed": info.get("system_mean_speed", 0.0),
                 "pending": len(sim.getPendingVehicles()),  # cars that could not enter yet
                 "arrived": self._arrived,                   # cumulative throughput
+                "forced": self._forced,                     # cumulative switches forced by max_green
                 "teleports": self._teleports,               # cumulative; should stay ~0
-                "phase": int(self.sumo.trafficlight.getPhase(self.env.unwrapped.ts_ids[0])),
+                "phase": self._current_phase(),  # 0/2/4/6 = the 4 greens, odd = yellow
             }
         )
 
@@ -189,16 +224,36 @@ class AdaptiveTrafficEnv(gym.Wrapper):
 
         self.history = []
         self._closure_on = False
+        self._failed_idx = None
         self._teleports = 0
         self._arrived = 0
+        self._forced = 0
         info = dict(info)
         info["scenario"] = self.scenario.to_dict()
         return obs, info
 
+    def _enforce_max_green(self, action):
+        """Force a switch if keeping the current green one more step would exceed max_green.
+
+        Moves to the next green in the fixed-time order. Any other requested switch
+        is left alone. Applies to every agent-controlled episode, not to fixed-time.
+        """
+        base = self.env.unwrapped
+        if base.fixed_ts or action is None:
+            return action
+        ts = base.traffic_signals[base.ts_ids[0]]
+        green_time = ts.time_since_last_phase_change - ts.yellow_time  # counter starts at the yellow
+        if int(action) == ts.green_phase and green_time + ts.delta_time > ts.max_green:
+            self._forced += 1
+            return (ts.green_phase + 1) % ts.num_green_phases
+        return action
+
     def step(self, action):
+        action = self._enforce_max_green(action)
         obs, reward, terminated, truncated, info = self.env.step(action)
         t = self.sumo.simulation.getTime()
         self._update_disruption(t)
+        obs = self._apply_sensor_failure(obs, t)
         self._record(t, info)
 
         info = dict(info)
