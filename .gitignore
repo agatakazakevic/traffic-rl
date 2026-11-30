@@ -4,3 +4,6 @@ results/
 runs/
 *.csv
 .venv/
+
+# Share completed model learning curves and evaluation tables.
+!trained_models/**/*.csv

@@ -1,0 +1,32 @@
+{
+ "name": "ppo_50_s3",
+ "algo": "ppo",
+ "sensing": "50",
+ "seed": 3,
+ "steps": 300000,
+ "horizon": 3600,
+ "hyperparams": {
+  "learning_rate": 0.0003,
+  "n_steps": 1024,
+  "batch_size": 256,
+  "gamma": 0.99,
+  "ent_coef": 0.01
+ },
+ "lstm_hidden": null,
+ "git_commit": "bb77e8d",
+ "git_dirty": false,
+ "versions": {
+  "eclipse-sumo": "1.28.0",
+  "libsumo": "1.28.0",
+  "sumo-rl": "1.4.5",
+  "stable-baselines3": "2.9.2",
+  "sb3-contrib": "2.9.2",
+  "gymnasium": "1.4.0",
+  "numpy": "2.5.4",
+  "torch": "2.15.0"
+ },
+ "machine": "Nurdaulets-MacBook-Pro.local",
+ "python": "3.12.14",
+ "train_minutes": 5.0,
+ "finished": "2026-11-30 20:25:03"
+}

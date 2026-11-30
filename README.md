@@ -147,3 +147,7 @@ Both definitions are proposals: agree on them as a team before running the main 
 - A lane closure at v/c 0.55 has only a mild effect. Use higher v/c to make it bite.
 - A flip barely affects fixed-time control, which is symmetric. It's meant to hurt *adaptive* controllers that have learned to favour one direction.
 - Speed with libsumo is about 270–300 agent steps/s on one core, so 1M steps take about 1 h.
+
+## Shared trained models and preliminary results
+
+The [seed 3 and 4 bundle](trained_models/seeds_3_4/README.md) contains 20 trained policies, reproducible evaluation data, learning curves and memory probes. See the [results and limitations](trained_models/seeds_3_4/RESULTS.md) before using the numbers in the final report. These are two-seed preliminary results; combine the other team seeds for the final comparison.

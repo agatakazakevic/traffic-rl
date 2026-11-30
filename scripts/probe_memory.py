@@ -170,7 +170,7 @@ def plot(results: list[dict], seed: int) -> None:
     for k, (name, c) in enumerate(zip(FEATURES, colors)):
         vals = [r["mae_hidden"][name] if r["mae_hidden"][name] is not None else np.nan for r in results]
         ax.bar(x + (k - 2) * w, vals, w, label=name, color=c)
-    ax.set_xticks(x, [f"{r['sensing']} m\n({r['hidden_share_pct']:.0f}% hidden)" if r["sensing"] != "full"
+    ax.set_xticks(x, [f"{r['sensing']} m\n({r['hidden_share_pct']:.2f}% hidden)" if r["sensing"] != "full"
                       else "full lane" for r in results])
     ax.set_ylabel("error in true queue (cars)")
     ax.set_title("How well can the true queue be read from what the agent knows?\n"

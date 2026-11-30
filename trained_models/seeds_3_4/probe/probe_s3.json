@@ -1,0 +1,112 @@
+[
+ {
+  "sensing": "25",
+  "seed": 3,
+  "episodes": 16,
+  "test_samples": 34560,
+  "hidden_share_pct": 14.74537037037037,
+  "mean_true_queue_hidden": 8.896781789638933,
+  "mae_all": {
+   "detector at face value": 1.657098789933931,
+   "current readings": 2.5107627042515634,
+   "last 30 s of readings": 2.3317539310645308,
+   "untrained memory": 1.8564515542379125,
+   "trained memory": 1.6943592393161633
+  },
+  "mae_hidden": {
+   "detector at face value": 5.563448535778459,
+   "current readings": 3.492435190774058,
+   "last 30 s of readings": 3.281272829624468,
+   "untrained memory": 3.1759941366988627,
+   "trained memory": 3.0325759855073504
+  }
+ },
+ {
+  "sensing": "50",
+  "seed": 3,
+  "episodes": 16,
+  "test_samples": 34560,
+  "hidden_share_pct": 5.167824074074074,
+  "mean_true_queue_hidden": 10.747480403135498,
+  "mae_all": {
+   "detector at face value": 0.8566358367671018,
+   "current readings": 1.6436556278729797,
+   "last 30 s of readings": 1.4846235021804404,
+   "untrained memory": 1.1966113843147375,
+   "trained memory": 1.1604470940396578
+  },
+  "mae_hidden": {
+   "detector at face value": 4.080813895414551,
+   "current readings": 2.5035776507495524,
+   "last 30 s of readings": 2.2807489518273116,
+   "untrained memory": 2.225158821373191,
+   "trained memory": 2.1610229832145835
+  }
+ },
+ {
+  "sensing": "100",
+  "seed": 3,
+  "episodes": 16,
+  "test_samples": 34560,
+  "hidden_share_pct": 0.43113425925925924,
+  "mean_true_queue_hidden": 16.013422818791945,
+  "mae_all": {
+   "detector at face value": 0.12174001896960868,
+   "current readings": 0.9375693264848788,
+   "last 30 s of readings": 0.7436568529630231,
+   "untrained memory": 0.5546026327104671,
+   "trained memory": 0.6458868017786876
+  },
+  "mae_hidden": {
+   "detector at face value": 2.680089803350052,
+   "current readings": 1.8750117343596813,
+   "last 30 s of readings": 1.9713988414236179,
+   "untrained memory": 2.4594906415459326,
+   "trained memory": 2.300961707154219
+  }
+ },
+ {
+  "sensing": "150",
+  "seed": 3,
+  "episodes": 16,
+  "test_samples": 34560,
+  "hidden_share_pct": 0.005787037037037038,
+  "mean_true_queue_hidden": 20.0,
+  "mae_all": {
+   "detector at face value": 0.004021990740740741,
+   "current readings": 0.4971792133481312,
+   "last 30 s of readings": 0.47247317456073734,
+   "untrained memory": 0.41060830562206413,
+   "trained memory": 0.5254602996348698
+  },
+  "mae_hidden": {
+   "detector at face value": 0.0,
+   "current readings": 0.2749015810162394,
+   "last 30 s of readings": 0.5035817981877795,
+   "untrained memory": 0.7213353767887369,
+   "trained memory": 0.8189346269478985
+  }
+ },
+ {
+  "sensing": "full",
+  "seed": 3,
+  "episodes": 16,
+  "test_samples": 34560,
+  "hidden_share_pct": 0.0,
+  "mean_true_queue_hidden": null,
+  "mae_all": {
+   "detector at face value": 2.4090210596720378e-08,
+   "current readings": 0.0015901973065132052,
+   "last 30 s of readings": 0.006998688274071616,
+   "untrained memory": 0.23160316145544313,
+   "trained memory": 0.4635682621410573
+  },
+  "mae_hidden": {
+   "detector at face value": null,
+   "current readings": null,
+   "last 30 s of readings": null,
+   "untrained memory": null,
+   "trained memory": null
+  }
+ }
+]

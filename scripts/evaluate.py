@@ -37,13 +37,15 @@ import numpy as np  # noqa: E402
 
 import sweep_config as cfg  # noqa: E402
 
-METRICS = ["mean_queue", "mean_wait_s", "throughput", "recovery_s", "reaction_s", "forced_switches"]
+METRICS = ["mean_queue", "mean_wait_s", "throughput", "recovery_s", "reaction_s", "forced_switches",
+           "max_pending", "teleports", "queue_before", "queue_after"]
 
 
 def fingerprint(name: str) -> str:
     """Changes when the model file, the environment/metrics code or the network changes."""
     files = sorted(glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")))
-    files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml")]
+    files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml"),
+              os.path.abspath(__file__), os.path.join(cfg.ROOT, "scripts", "sweep_config.py")]
     if name != "fixed_time":
         files.append(os.path.join(cfg.MODEL_DIR, name + ".zip"))
     h = hashlib.sha256()
@@ -249,10 +251,13 @@ def plot_learning_curves() -> None:
                 ax.plot(steps[kk - 1:], smooth, color=colors[algo], alpha=0.7, lw=1,
                         label=algo if k == 0 else None)
         ax.set_title(f"{s} m" if s != "full" else "full lane")
+        from matplotlib.ticker import FuncFormatter, MaxNLocator
+        ax.xaxis.set_major_locator(MaxNLocator(4))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda value, pos: f"{value / 1000:.0f}k"))
         ax.set_xlabel("training steps")
     axes[0][0].set_ylabel("episode reward (higher is better)")
     axes[0][0].legend(fontsize=8)
-    fig.suptitle("Learning curves: flat at the end = trained long enough (one line per seed)")
+    fig.suptitle("Training episode rewards (10-episode moving average; one line per seed)")
     fig.tight_layout()
     path = os.path.join(cfg.SWEEP_DIR, "learning_curves.png")
     fig.savefig(path, dpi=130)
