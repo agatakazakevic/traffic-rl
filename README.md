@@ -73,24 +73,30 @@ The question: **how much can memory make up for limited sensing, and what does t
 Each laptop runs **every** algorithm and sensing range, for its **own seeds**. Don't split by algorithm: if one laptop trained all the PPO agents and another all the RecurrentPPO ones, any difference between laptops would look like an effect of memory.
 ```bash
 export LIBSUMO_AS_TRACI=1
-python scripts/train.py --seeds 0 1 2 --jobs 8 --steps 300000   # laptop A (Ulugbek is doing this seeds)
-python scripts/train.py --seeds 3 4   --jobs 8 --steps 300000   # laptop B
+python scripts/train.py --seeds 0 1 2 --jobs 8 --steps 1000000   # laptop A (Ulugbek is doing this seeds)
+python scripts/train.py --seeds 3 4   --jobs 8 --steps 1000000   # laptop B
 python scripts/train.py --seeds 0 --dry-run                     # list jobs without running
 ```
 - `--jobs` is how many trainings run at once, one core each. Use at most the number of *physical* cores.
-- On a Ryzen 9 5900HX core, 150k steps take about 9 min for PPO and about 16 min for RecurrentPPO.
-- Finished jobs are skipped, so an interrupted sweep can simply be restarted. To train existing models for a different number of steps, add `--overwrite`.
+- On a Ryzen 9 5900HX with 8 jobs running, 300k steps took about 18–24 min for PPO and about 40 min for RecurrentPPO. Scaled up, 1M steps is roughly 7 h for three seeds and 4–5 h for two.
+- Why 1M: with seed 0, going from 300k to 600k steps still cut the surge backlog by 12–26% with full-lane sensing and by 42% for RecurrentPPO at 50 m (one seed). The model is saved every 100k steps, to see where performance levels off.
+- Finished jobs are skipped, so an interrupted sweep can simply be restarted. Unfinished jobs start over from zero. To train existing models for a different number of steps, add `--overwrite`.
 - Before the sweep, everyone installs from the pinned `requirements.txt` and checks out the **same commit**. Each model's `.json` records the commit, package versions and machine. `evaluate.py` warns if they differ.
-- Check `runs/sweep/learning_curves.png` (written by `evaluate.py`) to see whether `--steps` was enough. The curves should be flat at the end.
-- Afterwards, copy `runs/sweep/models/` into the team's shared folder. `runs/` is not in git.
+- Don't judge training length by the rewards in `.monitor.csv`. `diff-waiting-time` adds up to minus the final waiting time, so it only shows how congested each episode ended. Use `evaluate.py --progress` (below).
+- Afterwards, send the whole `runs/sweep/models/` folder, including `checkpoints/`. `runs/` is not in git.
 
 ### 2. Evaluate everything on one laptop
 Collect all models into `runs/sweep/models/`, then:
 ```bash
-python scripts/evaluate.py --jobs 8        # fixed-time + every model, 4 disruptions x 5 test episodes
+python scripts/evaluate.py --progress --jobs 8   # 1st: was training long enough? (checkpoints, validation episodes)
+python scripts/evaluate.py --jobs 8        # 2nd: final test, fixed-time + every model, 7 cases x 5 episodes
 python scripts/evaluate.py --report-only   # redo tables and plots from cached results
 ```
-This writes `runs/sweep/results.csv` (one row per test episode), `summary.csv`, `sweep.png` (mean queue vs. sensing range per disruption) and `learning_curves.png`. The test scenarios are `envs.scenarios.eval_suite()`, so every controller faces identical traffic.
+This writes `runs/sweep/results.csv` (one row per test episode), `summary.csv` and `sweep.png` (mean backlog vs. sensing range per disruption). The test scenarios are `envs.scenarios.eval_suite()`, so every controller faces identical traffic. They include undisrupted controls with the matching direction split, so the table shows how much each disruption costs (`vs ctrl`).
+
+`--progress` writes `progress.csv` and `progress.png`. It uses separate validation episodes with only surge and flip (`validation_suite()`), so the final test plays no part in choosing the training length.
+
+Compare controllers by **backlog**: stopped cars plus cars waiting to enter. The queue alone stops growing once the road is full, which can make a worse controller look as good.
 
 ### 3. Look inside the memory
 ```bash
@@ -133,10 +139,11 @@ The per-step history includes:
 - the active phase, read from the lights shown: 0/2/4/6 are the four greens, odd numbers are yellow. Before this fix it came from SUMO's phase index, which stays 0 for RL agents.
 
 `summarize()` returns:
-- mean queue and mean wait
+- **mean backlog:** stopped cars plus cars waiting to enter the network, and its two parts (`mean_queue`, `mean_pending`)
+- mean wait (`mean_wait_s`): misleading under congestion, because SUMO resets a car's waiting time whenever it moves
 - throughput
 - queue before vs. after the disruption
-- **recovery time:** how long until queues are back to their pre-disruption level
+- **recovery time:** how long until queues are back to their pre-disruption level (cars waiting to enter aren't counted)
 - **reaction time:** how long until the controller visibly changes what it does with the lights. That means either how it splits green time across the four phases, or how often it switches. Fixed-time never reacts. Under a sensor failure, a fast reaction usually means the controller was misled.
 
 Both definitions are proposals: agree on them as a team before running the main experiments. Read reaction time with care. It includes a detection lag, typically a few minutes, because the measurement window has to fill with the new behaviour first. The lag varies between controllers. In synthetic tests it gave 5–11% false alarms, caught 77–91% of clear changes and only about 26–38% of mild ones. Details are in `envs/metrics.py`.

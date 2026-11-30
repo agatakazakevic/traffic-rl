@@ -5,6 +5,7 @@ or the runs are not comparable.
 """
 from __future__ import annotations
 
+import glob
 import os
 import platform
 import subprocess
@@ -14,13 +15,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # set SWEEP_DIR to keep a trial sweep separate from the real one
 SWEEP_DIR = os.environ.get("SWEEP_DIR", os.path.join(ROOT, "runs", "sweep"))
 MODEL_DIR = os.path.join(SWEEP_DIR, "models")  # <name>.zip, <name>.json, <name>.monitor.csv, <name>.log
+CHECKPOINT_DIR = os.path.join(MODEL_DIR, "checkpoints")  # <name>_<steps>.zip
 EVAL_DIR = os.path.join(SWEEP_DIR, "eval")
+PROGRESS_DIR = os.path.join(SWEEP_DIR, "progress")
 PROBE_DIR = os.path.join(SWEEP_DIR, "probe")
 
 SENSING = ["25", "50", "100", "150", "full"]  # detector range in metres, or the whole lane
 ALGOS = ["ppo", "rppo"]                       # rppo = RecurrentPPO (LSTM memory)
 HORIZON = 3600                                # one simulated hour per episode
-DEFAULT_STEPS = 300_000                       # check the learning curves before the final run
+DEFAULT_STEPS = 1_000_000                     # 300k was too short (seed 0, surge)
+CHECKPOINT_EVERY = 100_000                    # steps; used to see where performance levels off
 
 HYPERPARAMS = dict(learning_rate=3e-4, n_steps=1024, batch_size=256, gamma=0.99, ent_coef=0.01)
 LSTM_HIDDEN = 64  # small LSTM: ~4x cheaper than the default 256, plenty for a 29-number input
@@ -36,6 +40,16 @@ def sensing_range(sensing: str):
 
 def run_name(algo: str, sensing: str, seed: int) -> str:
     return f"{algo}_{sensing}_s{seed}"
+
+
+def checkpoints(name: str) -> dict[int, str]:
+    """{steps: path} of a run's intermediate checkpoints, in order."""
+    found = {}
+    for path in glob.glob(os.path.join(CHECKPOINT_DIR, name + "_*.zip")):
+        steps = os.path.basename(path)[len(name) + 1:-4]
+        if steps.isdigit():
+            found[int(steps)] = path
+    return dict(sorted(found.items()))
 
 
 def algo_class(algo: str):

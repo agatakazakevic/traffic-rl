@@ -6,17 +6,23 @@ every model faces exactly the same test:
     export LIBSUMO_AS_TRACI=1
     python scripts/evaluate.py --jobs 8           # evaluate everything not yet evaluated
     python scripts/evaluate.py --report-only      # just redo the tables and plots
+    python scripts/evaluate.py --progress --jobs 8   # was training long enough?
 
-Test scenarios: envs.scenarios.eval_suite(), i.e. surge and flip (seen in training)
-and lane closure and sensor failure (never seen), 5 traffic seeds each.
+Test scenarios: envs.scenarios.eval_suite(), i.e. surge and flip (seen in training),
+lane closure and sensor failure (never seen), and undisrupted controls, 5 traffic
+seeds each. The headline number is the BACKLOG: stopped cars plus cars waiting to
+enter the network. The queue alone stops growing once the road is full.
+
+--progress evaluates the checkpoints saved during training on separate validation
+episodes (envs.scenarios.validation_suite()) and plots backlog against training steps.
 
 Writes to runs/sweep/:
     eval/<model>.json      per-episode results of one model (cached; redone when the model,
                            the code in envs/ or the test seeds change; --force to redo all)
     results.csv            one row per (controller, test episode)
     summary.csv            averaged per (disruption, algo, sensing)
-    sweep.png              mean queue vs sensing range, per disruption
-    learning_curves.png    training reward per sensing range (did training converge?)
+    sweep.png              mean backlog vs sensing range, per disruption
+    progress/<model>.json, progress.csv, progress.png   (--progress)
 """
 from __future__ import annotations
 
@@ -37,15 +43,13 @@ import numpy as np  # noqa: E402
 
 import sweep_config as cfg  # noqa: E402
 
-METRICS = ["mean_queue", "mean_wait_s", "throughput", "recovery_s", "reaction_s", "forced_switches"]
+METRICS = ["mean_backlog", "mean_queue", "mean_pending", "throughput", "teleports", "recovery_s", "reaction_s", "forced_switches"]
 
 
-def fingerprint(name: str) -> str:
-    """Changes when the model file, the environment/metrics code or the network changes."""
+def fingerprint(*model_paths: str) -> str:
+    """Changes when a model file, the environment/metrics code or the network changes."""
     files = sorted(glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")))
-    files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml")]
-    if name != "fixed_time":
-        files.append(os.path.join(cfg.MODEL_DIR, name + ".zip"))
+    files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml"), *model_paths]
     h = hashlib.sha256()
     for path in files:
         if os.path.exists(path):
@@ -54,27 +58,27 @@ def fingerprint(name: str) -> str:
     return h.hexdigest()
 
 
-def evaluate_one(name: str, eval_seeds: list[int]) -> str:
-    """Evaluate one model (or 'fixed_time') on the whole eval suite; write eval/<name>.json."""
-    import torch
+def model_path(name: str) -> str:
+    return os.path.join(cfg.MODEL_DIR, name + ".zip")
 
-    from envs.metrics import summarize
-    from envs.scenarios import eval_suite
-    from envs.traffic_env import make_env
 
-    torch.set_num_threads(1)
-    fp = fingerprint(name)
+def test_fingerprint(name: str) -> str:
+    return fingerprint() if name == "fixed_time" else fingerprint(model_path(name))
+
+
+def read_meta(name: str) -> dict:
     if name == "fixed_time":
-        meta, model = {"algo": "fixed_time", "sensing": "-", "seed": None}, None
-    else:
-        with open(os.path.join(cfg.MODEL_DIR, name + ".json")) as f:
-            meta = json.load(f)
-        model = cfg.algo_class(meta["algo"]).load(os.path.join(cfg.MODEL_DIR, name + ".zip"), device="cpu")
+        return {"algo": "fixed_time", "sensing": "-", "seed": None}
+    with open(os.path.join(cfg.MODEL_DIR, name + ".json")) as f:
+        return json.load(f)
 
-    env = make_env(horizon=cfg.HORIZON, fixed_ts=model is None,
-                   sensing_range=None if model is None else cfg.sensing_range(meta["sensing"]))
+
+def run_suite(env, model, suite: dict) -> list[dict]:
+    """Play every scenario of a suite with one controller (model=None: fixed-time)."""
+    from envs.metrics import summarize
+
     rows = []
-    for disruption, scenarios in eval_suite(seeds=tuple(eval_seeds), horizon=cfg.HORIZON).items():
+    for case, scenarios in suite.items():
         for sc in scenarios:
             obs, info = env.reset(options={"scenario": sc})
             state, start, done = None, True, False
@@ -88,13 +92,67 @@ def evaluate_one(name: str, eval_seeds: list[int]) -> str:
                 obs, _, term, trunc, info = env.step(action)
                 done = term or trunc
             s = summarize(info["history"], info["scenario"])
-            rows.append({"controller": name, "algo": meta["algo"], "sensing": meta["sensing"],
-                         "train_seed": meta["seed"], "disruption": disruption, "eval_seed": sc.seed,
-                         **{m: s[m] for m in METRICS}})
+            rows.append({"disruption": case, "eval_seed": sc.seed, **{m: s[m] for m in METRICS}})
+    return rows
+
+
+def make_eval_env(meta: dict):
+    from envs.traffic_env import make_env
+
+    fixed = meta["algo"] == "fixed_time"
+    return make_env(horizon=cfg.HORIZON, fixed_ts=fixed,
+                    sensing_range=None if fixed else cfg.sensing_range(meta["sensing"]))
+
+
+def evaluate_one(name: str, eval_seeds: list[int]) -> str:
+    """Evaluate one model (or 'fixed_time') on the whole test suite; write eval/<name>.json."""
+    import torch
+
+    from envs.scenarios import eval_suite
+
+    torch.set_num_threads(1)
+    fp, meta = test_fingerprint(name), read_meta(name)
+    model = None if name == "fixed_time" else cfg.algo_class(meta["algo"]).load(model_path(name), device="cpu")
+    env = make_eval_env(meta)
+    rows = [{"controller": name, "algo": meta["algo"], "sensing": meta["sensing"], "train_seed": meta["seed"], **r}
+            for r in run_suite(env, model, eval_suite(seeds=tuple(eval_seeds), horizon=cfg.HORIZON))]
     env.close()
     os.makedirs(cfg.EVAL_DIR, exist_ok=True)
     with open(os.path.join(cfg.EVAL_DIR, name + ".json"), "w") as f:
         json.dump({"eval_seeds": eval_seeds, "fingerprint": fp, "rows": rows}, f, indent=1)
+    return name
+
+
+def progress_files(name: str) -> dict[int, str]:
+    """{training steps: model file}: all checkpoints plus the final model."""
+    if name == "fixed_time":
+        return {}
+    return {**cfg.checkpoints(name), read_meta(name)["steps"]: model_path(name)}
+
+
+def progress_one(name: str, val_seeds: list[int]) -> str:
+    """Evaluate all checkpoints of one run on the validation suite; write progress/<name>.json."""
+    import torch
+
+    from envs.scenarios import validation_suite
+
+    torch.set_num_threads(1)
+    meta, files = read_meta(name), progress_files(name)
+    fp = fingerprint(*files.values())
+    suite = validation_suite(seeds=tuple(val_seeds), horizon=cfg.HORIZON)
+    env = make_eval_env(meta)
+    base = {"controller": name, "algo": meta["algo"], "sensing": meta["sensing"], "train_seed": meta["seed"]}
+    if name == "fixed_time":
+        rows = [{**base, "steps": 0, **r} for r in run_suite(env, None, suite)]
+    else:
+        rows = []
+        for steps, path in files.items():
+            model = cfg.algo_class(meta["algo"]).load(path, device="cpu")
+            rows += [{**base, "steps": steps, **r} for r in run_suite(env, model, suite)]
+    env.close()
+    os.makedirs(cfg.PROGRESS_DIR, exist_ok=True)
+    with open(os.path.join(cfg.PROGRESS_DIR, name + ".json"), "w") as f:
+        json.dump({"eval_seeds": val_seeds, "fingerprint": fp, "rows": rows}, f, indent=1)
     return name
 
 
@@ -126,8 +184,11 @@ def report() -> None:
         with open(path) as f:
             cached = json.load(f)
         name = os.path.basename(path)[:-5]
-        if cached.get("fingerprint") != fingerprint(name):
-            print(f"WARNING: results for {name} are out of date; rerun without --report-only")
+        if name != "fixed_time" and not os.path.exists(model_path(name)):
+            print(f"WARNING: ignoring results for {name}: its model is no longer in {cfg.MODEL_DIR}")
+            continue
+        if cached.get("fingerprint") != test_fingerprint(name):
+            raise SystemExit(f"results for {name} are out of date; rerun without --report-only")
         rows += cached["rows"]
     if not rows:
         raise SystemExit("no evaluation results yet")
@@ -136,6 +197,13 @@ def report() -> None:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+
+    from envs.scenarios import EVAL_CONTROLS
+
+    backlog = {(r["controller"], r["disruption"], r["eval_seed"]): r["mean_backlog"] for r in rows}
+
+    def std(values):  # sample std over training seeds; undefined for a single seed
+        return float(np.std(values, ddof=1)) if len(values) > 1 else None
 
     # average over test episodes per trained model first, then mean +- std over training seeds
     disruptions = list(dict.fromkeys(r["disruption"] for r in rows))
@@ -147,15 +215,19 @@ def report() -> None:
     summary = []
     for (dis, algo, sensing), by_seed in groups.items():
         per_seed = {m: [np.mean([r[m] for r in rs]) for rs in by_seed.values()]
-                    for m in ("mean_queue", "mean_wait_s", "throughput")}
+                    for m in ("mean_backlog", "mean_queue", "mean_pending", "throughput", "forced_switches", "teleports")}
         eps = [r for rs in by_seed.values() for r in rs]
         rec = [r["recovery_s"] for r in eps if r["recovery_s"] is not None]
         rea = [r["reaction_s"] for r in eps if r["reaction_s"] is not None]
+        ctrl = EVAL_CONTROLS.get(dis)  # same controller, same traffic seed, no disruption
+        extra = [r["mean_backlog"] - backlog[(r["controller"], ctrl, r["eval_seed"])] for r in eps] if ctrl else []
         summary.append({
             "disruption": dis, "algo": algo, "sensing": sensing, "train_seeds": len(by_seed), "episodes": len(eps),
-            "queue_mean": np.mean(per_seed["mean_queue"]), "queue_std": np.std(per_seed["mean_queue"]),
-            "wait_mean": np.mean(per_seed["mean_wait_s"]), "wait_std": np.std(per_seed["mean_wait_s"]),
-            "throughput": np.mean(per_seed["throughput"]),
+            "backlog_mean": np.mean(per_seed["mean_backlog"]), "backlog_std": std(per_seed["mean_backlog"]),
+            "backlog_vs_no_disruption": np.mean(extra) if extra else None,
+            "queue_mean": np.mean(per_seed["mean_queue"]), "pending_mean": np.mean(per_seed["mean_pending"]),
+            "throughput": np.mean(per_seed["throughput"]), "forced_switches": np.mean(per_seed["forced_switches"]),
+            "teleports": np.mean(per_seed["teleports"]),
             "recovered_pct": 100 * len(rec) / len(eps), "recovery_median_s": np.median(rec) if rec else None,
             "reacted_pct": 100 * len(rea) / len(eps), "reaction_median_s": np.median(rea) if rea else None,
         })
@@ -171,21 +243,24 @@ def report() -> None:
         return "-" if v is None else format(v, spec)
 
     for dis in disruptions:
-        print(f"\n{dis}")
-        print(f"  {'controller':10s} {'sensing':>7s} {'seeds':>5s} {'queue':>13s} {'wait (s)':>13s} "
-              f"{'recovered':>9s} {'median':>6s} {'reacted':>7s} {'median':>6s}")
+        print(f"\n{dis}" + (f"  (control: {EVAL_CONTROLS[dis]})" if dis in EVAL_CONTROLS else "  (control, no disruption)"))
+        print(f"  {'controller':10s} {'sensing':>7s} {'seeds':>5s} {'backlog':>14s} {'vs ctrl':>8s} {'queue':>6s} "
+              f"{'pending':>7s} {'served':>6s} {'recovered':>9s} {'median':>6s} {'reacted':>7s} {'median':>6s}")
         for s in summary:
             if s["disruption"] != dis:
                 continue
             print(f"  {s['algo']:10s} {s['sensing']:>7s} {s['train_seeds']:>5d} "
-                  f"{s['queue_mean']:6.1f} ± {s['queue_std']:4.1f} {s['wait_mean']:6.1f} ± {s['wait_std']:4.1f} "
-                  f"{s['recovered_pct']:8.0f}% {fmt(s['recovery_median_s'], '5.0f')}s "
-                  f"{s['reacted_pct']:6.0f}% {fmt(s['reaction_median_s'], '5.0f')}s")
-    print("\n± = std over training seeds. recovered / reacted = share of test episodes where it happened;"
-          "\nmedian = over those episodes only. Reaction times include a variable detection lag (envs/metrics.py).")
+                  f"{s['backlog_mean']:7.1f} ± {fmt(s['backlog_std'], '4.1f'):>4s} "
+                  f"{fmt(s['backlog_vs_no_disruption'], '+8.1f'):>8s} {s['queue_mean']:6.1f} {s['pending_mean']:7.1f} "
+                  f"{s['throughput']:6.0f} "
+                  f"{s['recovered_pct']:8.0f}% {fmt(s['recovery_median_s'], '5.0f'):>5s}s "
+                  f"{s['reacted_pct']:6.0f}% {fmt(s['reaction_median_s'], '5.0f'):>5s}s")
+    print("\nbacklog = queue (stopped cars) + pending (cars waiting to enter). vs ctrl = extra backlog compared with the"
+          "\nsame controller and traffic without the disruption. ± = sample std over training seeds (- = one seed)."
+          "\nrecovered / reacted = share of test episodes where it happened; median = over those only. Recovery time"
+          "\nlooks at the queue only. Reaction times include a variable detection lag (envs/metrics.py).")
 
-    plot_sweep(summary, disruptions)
-    plot_learning_curves()
+    plot_sweep(summary, [d for d in disruptions if d in EVAL_CONTROLS])
 
 
 def plot_sweep(summary: list[dict], disruptions: list[str]) -> None:
@@ -204,16 +279,17 @@ def plot_sweep(summary: list[dict], disruptions: list[str]) -> None:
             pts = {s["sensing"]: s for s in rows if s["algo"] == algo}
             xs = [i for i, se in enumerate(sens) if se in pts]
             if xs:
-                ax.errorbar(xs, [pts[sens[i]]["queue_mean"] for i in xs], yerr=[pts[sens[i]]["queue_std"] for i in xs],
+                ax.errorbar(xs, [pts[sens[i]]["backlog_mean"] for i in xs],
+                            yerr=[pts[sens[i]]["backlog_std"] or 0 for i in xs],
                             marker="o", capsize=3, color=colors[algo], label=labels[algo])
         fixed = [s for s in rows if s["algo"] == "fixed_time"]
         if fixed:
-            ax.axhline(fixed[0]["queue_mean"], ls="--", color="#9aa0a6", label="fixed-time")
+            ax.axhline(fixed[0]["backlog_mean"], ls="--", color="#9aa0a6", label="fixed-time")
         ax.set_xticks(x, [f"{s} m" if s != "full" else "full lane" for s in sens])
         unseen = dis in ("lane_closure", "sensor_failure")
         ax.set_title(dis.replace("_", " ") + (" (unseen)" if unseen else ""))
         ax.set_xlabel("what the controller can see")
-    axes[0][0].set_ylabel("mean queue (stopped vehicles)")
+    axes[0][0].set_ylabel("mean backlog (stopped + waiting to enter)")
     axes[0][0].legend(fontsize=8)
     fig.suptitle("Does memory make up for limited sensing? (lower is better, bars = std over training seeds)")
     fig.tight_layout()
@@ -222,41 +298,73 @@ def plot_sweep(summary: list[dict], disruptions: list[str]) -> None:
     print(f"\nsaved {path}")
 
 
-def plot_learning_curves() -> None:
+def progress_report() -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    files = glob.glob(os.path.join(cfg.MODEL_DIR, "*.monitor.csv"))
-    if not files:
-        return
-    curves: dict[tuple, list] = {}
-    for f in files:
-        algo, sensing, _ = os.path.basename(f).replace(".monitor.csv", "").rsplit("_", 2)
-        data = np.genfromtxt(f, delimiter=",", skip_header=2)  # columns: reward, length, time
-        if data.ndim == 1 and data.size:
-            data = data[None, :]
-        if data.size:
-            curves.setdefault((algo, sensing), []).append((np.cumsum(data[:, 1]), data[:, 0]))
-    sens = sorted({s for _, s in curves}, key=sensing_key)
-    fig, axes = plt.subplots(1, len(sens), figsize=(3.6 * len(sens), 3.2), sharey=True, squeeze=False)
+    rows = []
+    for path in sorted(glob.glob(os.path.join(cfg.PROGRESS_DIR, "*.json"))):
+        name = os.path.basename(path)[:-5]
+        if name != "fixed_time" and not os.path.exists(model_path(name)):
+            continue
+        with open(path) as f:
+            cached = json.load(f)
+        if cached["fingerprint"] != fingerprint(*progress_files(name).values()):
+            raise SystemExit(f"progress results for {name} are out of date; rerun without --report-only")
+        rows += cached["rows"]
+    if not rows:
+        raise SystemExit("no progress results yet")
+    with open(os.path.join(cfg.SWEEP_DIR, "progress.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+    # mean over validation episodes per (case, algo, sensing, training seed, steps)
+    acc: dict[tuple, list] = {}
+    for r in rows:
+        acc.setdefault((r["disruption"], r["algo"], r["sensing"], r["train_seed"], r["steps"]), []).append(
+            r["mean_backlog"])
+    val = {k: float(np.mean(v)) for k, v in acc.items()}
+    cases = list(dict.fromkeys(r["disruption"] for r in rows))
+    sens = sorted({k[2] for k in val if k[1] != "fixed_time"}, key=sensing_key)
+    fixed = {c: val[(c, "fixed_time", "-", None, 0)] for c in cases if (c, "fixed_time", "-", None, 0) in val}
+    if not sens:
+        raise SystemExit("no trained models to report on")
+
     colors = {"ppo": "#4c78a8", "rppo": "#f58518"}
-    for ax, s in zip(axes[0], sens):
-        for algo in ("ppo", "rppo"):
-            for k, (steps, reward) in enumerate(curves.get((algo, s), [])):
-                kk = min(10, len(reward))
-                smooth = np.convolve(reward, np.ones(kk) / kk, mode="valid")
-                ax.plot(steps[kk - 1:], smooth, color=colors[algo], alpha=0.7, lw=1,
-                        label=algo if k == 0 else None)
-        ax.set_title(f"{s} m" if s != "full" else "full lane")
-        ax.set_xlabel("training steps")
-    axes[0][0].set_ylabel("episode reward (higher is better)")
-    axes[0][0].legend(fontsize=8)
-    fig.suptitle("Learning curves: flat at the end = trained long enough (one line per seed)")
+    fig, axes = plt.subplots(len(cases), len(sens), figsize=(3.4 * len(sens), 2.9 * len(cases)),
+                             sharex=True, sharey="row", squeeze=False)
+    for i, case in enumerate(cases):
+        print(f"\n{case}: validation backlog by training steps, mean over training seeds"
+              + (f" (fixed-time {fixed[case]:.1f})" if case in fixed else ""))
+        for j, s in enumerate(sens):
+            ax = axes[i][j]
+            for algo in ("ppo", "rppo"):
+                by_steps: dict[int, list] = {}
+                for seed in sorted({k[3] for k in val if k[:3] == (case, algo, s)}):
+                    pts = sorted((k[4], v) for k, v in val.items() if k[:4] == (case, algo, s, seed))
+                    ax.plot(*zip(*pts), color=colors[algo], alpha=0.3, lw=1)
+                    for st, v in pts:
+                        by_steps.setdefault(st, []).append(v)
+                if by_steps:
+                    xs = sorted(by_steps)
+                    ys = [np.mean(by_steps[x]) for x in xs]
+                    ax.plot(xs, ys, color=colors[algo], marker="o", ms=3, label=algo)
+                    print(f"  {algo:5s}{s:>5s}  " + "  ".join(f"{x / 1000:g}k:{y:.0f}" for x, y in zip(xs, ys)))
+            if case in fixed:
+                ax.axhline(fixed[case], ls="--", color="#9aa0a6", label="fixed-time")
+            if i == 0:
+                ax.set_title(f"{s} m" if s != "full" else "full lane")
+            if i == len(cases) - 1:
+                ax.set_xlabel("training steps")
+        axes[i][0].set_ylabel(f"{case}: mean backlog")
+    axes[0][0].legend(fontsize=7)
+    fig.suptitle("Was training long enough? Backlog on validation episodes (lower is better; thin = one training seed)")
     fig.tight_layout()
-    path = os.path.join(cfg.SWEEP_DIR, "learning_curves.png")
+    path = os.path.join(cfg.SWEEP_DIR, "progress.png")
     fig.savefig(path, dpi=130)
-    print(f"saved {path}")
+    print(f"\nsaved {path}")
 
 
 def main():
@@ -265,36 +373,46 @@ def main():
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[100, 101, 102, 103, 104])
     ap.add_argument("--force", action="store_true", help="re-evaluate models that already have results")
     ap.add_argument("--report-only", action="store_true")
+    ap.add_argument("--progress", action="store_true", help="evaluate training checkpoints on validation episodes")
+    ap.add_argument("--val-seeds", type=int, nargs="+", default=[200, 201, 202])
     a = ap.parse_args()
+    if set(a.val_seeds) & set(a.eval_seeds):
+        raise SystemExit("--val-seeds and --eval-seeds must not overlap")
 
     if not a.report_only:
         metas = []
-        for p in sorted(glob.glob(os.path.join(cfg.MODEL_DIR, "*.json"))):
-            if os.path.exists(p[:-5] + ".zip"):
-                with open(p) as f:
-                    metas.append(json.load(f))
-        if not metas:
-            print(f"no trained models in {cfg.MODEL_DIR}; evaluating fixed-time only")
+        for p in sorted(glob.glob(os.path.join(cfg.MODEL_DIR, "*.zip"))):
+            name = os.path.basename(p)[:-4]
+            if not os.path.exists(p[:-4] + ".json"):
+                print(f"WARNING: ignoring {name}: its .json is missing")
+                continue
+            metas.append(read_meta(name))
         if metas:
             check_provenance(metas)
+        else:
+            print(f"no trained models in {cfg.MODEL_DIR}; evaluating fixed-time only")
 
-        def needs_eval(name):
-            path = os.path.join(cfg.EVAL_DIR, name + ".json")
+        work, out_dir, seeds = ((progress_one, cfg.PROGRESS_DIR, a.val_seeds) if a.progress
+                                else (evaluate_one, cfg.EVAL_DIR, a.eval_seeds))
+
+        def needs_run(name):
+            path = os.path.join(out_dir, name + ".json")
             if a.force or not os.path.exists(path):
                 return True
             with open(path) as f:
                 cached = json.load(f)
-            return cached["eval_seeds"] != a.eval_seeds or cached.get("fingerprint") != fingerprint(name)
+            fp = fingerprint(*progress_files(name).values()) if a.progress else test_fingerprint(name)
+            return cached["eval_seeds"] != seeds or cached.get("fingerprint") != fp
 
-        todo = [n for n in ["fixed_time"] + [m["name"] for m in metas] if needs_eval(n)]
+        todo = [n for n in ["fixed_time"] + [m["name"] for m in metas] if needs_run(n)]
         print(f"{len(metas)} trained models found; evaluating {len(todo)} controllers "
-              f"({len(a.eval_seeds)} test episodes per disruption), {a.jobs} at a time")
+              f"({len(seeds)} episodes per case{', every checkpoint' if a.progress else ''}), {a.jobs} at a time")
         # a fresh process per model: libsumo allows only one simulation per process
         with ProcessPoolExecutor(max_workers=a.jobs, mp_context=get_context("spawn"), max_tasks_per_child=1) as pool:
-            futures = [pool.submit(evaluate_one, n, a.eval_seeds) for n in todo]
+            futures = [pool.submit(work, n, seeds) for n in todo]
             for k, fut in enumerate(as_completed(futures), 1):
                 print(f"  [{k}/{len(todo)}] {fut.result()}", flush=True)
-    report()
+    progress_report() if a.progress else report()
 
 
 if __name__ == "__main__":

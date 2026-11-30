@@ -123,22 +123,41 @@ def sample_scenario(
     )
 
 
+# each disruption's control: same traffic and direction split, no disruption
+EVAL_CONTROLS = {"surge": "none_ns50", "flip": "none_ns75",
+                 "lane_closure": "none_ns65", "sensor_failure": "none_ns65"}
+
+
 def eval_suite(seeds=(100, 101, 102, 103, 104), horizon: int = 3600) -> dict[str, list[Scenario]]:
-    """Fixed evaluation scenarios used by scripts/evaluate.py and scripts/probe_memory.py.
+    """Fixed test scenarios used by scripts/evaluate.py.
 
     Heavy-ish traffic (v/c 0.7), disruption at minute 20 lasting 15 min (flips are
     permanent). The held-out disruptions hit the busier N-S axis so that they bite.
+    The none_* cases are undisrupted controls with the matching direction split
+    (EVAL_CONTROLS), to show how much each disruption costs.
     Seeds only change the random arrivals; every controller sees the same episodes.
     """
     common = dict(vc=0.7, disrupt_time=1200, disrupt_duration=900, horizon=horizon)
+
+    def case(**kw):
+        return [Scenario(seed=s, **kw, **common) for s in seeds]
+
     return {
-        "surge": [Scenario(disruption="surge", surge_factor=1.6, ns_share=0.5, seed=s, **common) for s in seeds],
-        "flip": [Scenario(disruption="flip", ns_share=0.75, seed=s, **common) for s in seeds],
-        "lane_closure": [Scenario(disruption="lane_closure", ns_share=0.65, closed_approach="n",
-                                  seed=s, **common) for s in seeds],
-        "sensor_failure": [Scenario(disruption="sensor_failure", ns_share=0.65, failed_approach="n",
-                                    seed=s, **common) for s in seeds],
+        "none_ns50": case(disruption="none", ns_share=0.5),
+        "surge": case(disruption="surge", surge_factor=1.6, ns_share=0.5),
+        "none_ns75": case(disruption="none", ns_share=0.75),
+        "flip": case(disruption="flip", ns_share=0.75),
+        "none_ns65": case(disruption="none", ns_share=0.65),
+        "lane_closure": case(disruption="lane_closure", ns_share=0.65, closed_approach="n"),
+        "sensor_failure": case(disruption="sensor_failure", ns_share=0.65, failed_approach="n"),
     }
+
+
+def validation_suite(seeds=(200, 201, 202), horizon: int = 3600) -> dict[str, list[Scenario]]:
+    """Scenarios for choosing the training length: only disruptions seen in training, and
+    seeds that eval_suite() does not use, so the final test plays no part in the choice."""
+    suite = eval_suite(seeds=seeds, horizon=horizon)
+    return {k: suite[k] for k in ("surge", "flip")}
 
 
 # --------------------------------------------------------------------------

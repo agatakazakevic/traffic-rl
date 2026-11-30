@@ -16,11 +16,15 @@ of *physical* cores (8 on a Ryzen 9 5900HX) and leave one free if you use the la
 Each job writes to runs/sweep/models/:
     <algo>_<sensing>_s<seed>.zip          the trained model
     <algo>_<sensing>_s<seed>.json         settings, training time, git commit, package versions
-    <algo>_<sensing>_s<seed>.monitor.csv  reward per training episode (learning curve)
+    <algo>_<sensing>_s<seed>.monitor.csv  reward per training episode (only reflects how congested
+                                          the episode ENDED; judge training length with
+                                          evaluate.py --progress instead)
     <algo>_<sensing>_s<seed>.log          console output
+    checkpoints/<algo>_<sensing>_s<seed>_<steps>.zip   the model every 100k steps
 Finished jobs are skipped, so an interrupted sweep can simply be restarted. If a
 model exists but was trained for a different --steps, nothing runs until you pass
---overwrite (retrain it) or set SWEEP_DIR to another folder. To share results, copy runs/sweep/models/ into the team's shared folder.
+--overwrite (retrain it) or set SWEEP_DIR to another folder. An unfinished
+job starts over from zero. To share results, send the whole runs/sweep/models/ folder.
 
 Commit your code before a real sweep: the .json records the git commit, and
 evaluate.py warns when models come from different commits or package versions.
@@ -43,6 +47,7 @@ import sweep_config as cfg  # noqa: E402
 def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
     """Train one model in this process (libsumo allows one simulation per process)."""
     import torch
+    from stable_baselines3.common.callbacks import BaseCallback
     from stable_baselines3.common.monitor import Monitor
 
     from envs.traffic_env import make_env
@@ -50,7 +55,16 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
     torch.set_num_threads(1)  # one core per job; parallel jobs would otherwise fight over cores
     name = cfg.run_name(algo, sensing, seed)
     base = os.path.join(cfg.MODEL_DIR, name)
-    os.makedirs(cfg.MODEL_DIR, exist_ok=True)
+    os.makedirs(cfg.CHECKPOINT_DIR, exist_ok=True)
+    for path in cfg.checkpoints(name).values():  # left over from an earlier run of this same job
+        os.remove(path)
+
+    class SaveCheckpoints(BaseCallback):
+        def _on_step(self) -> bool:
+            n = self.num_timesteps
+            if n % cfg.CHECKPOINT_EVERY == 0 and n < steps:  # the final model is saved separately
+                self.model.save(os.path.join(cfg.CHECKPOINT_DIR, f"{name}_{n}.zip"))
+            return True
 
     env = Monitor(
         make_env(split="train", seed=seed, horizon=cfg.HORIZON, sensing_range=cfg.sensing_range(sensing)),
@@ -65,7 +79,7 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
             "lstm_hidden": cfg.LSTM_HIDDEN if algo == "rppo" else None, **cfg.provenance()}
     t0 = time.time()
     print(f"training {name} for {steps} steps", flush=True)
-    model.learn(total_timesteps=steps)
+    model.learn(total_timesteps=steps, callback=SaveCheckpoints())
     meta["train_minutes"] = round((time.time() - t0) / 60, 1)
     meta["finished"] = time.strftime("%Y-%m-%d %H:%M:%S")
     env.close()

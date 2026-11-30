@@ -160,7 +160,10 @@ def summarize(history: list[dict], scenario: dict) -> dict:
         "disruption": scenario["disruption"],
         "vc": round(scenario["vc"], 3),
         "mean_queue": float(stopped.mean()),
+        # misleading under congestion: SUMO resets a car's waiting time whenever it moves
         "mean_wait_s": float(wait.mean()),
+        "mean_pending": float(pending.mean()),                # cars waiting to enter the network
+        "mean_backlog": float((stopped + pending).mean()),    # stopped + waiting to enter
         "max_pending": int(pending.max()),
         "throughput": int(history[-1]["arrived"]),
         "teleports": int(history[-1]["teleports"]),
