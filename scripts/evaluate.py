@@ -47,8 +47,14 @@ METRICS = ["mean_backlog", "mean_queue", "mean_pending", "throughput", "teleport
 
 
 def fingerprint(*model_paths: str) -> str:
-    """Changes when a model file, the environment/metrics code or the network changes."""
-    files = sorted(glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")))
+    """Changes when a model file, the environment/metrics code or the network changes.
+
+    envs/frame_stack.py only counts for frame-stacked models, so adding it left the
+    results of the other agents valid.
+    """
+    stack = os.path.join(cfg.ROOT, "envs", "frame_stack.py")
+    stacked = any(os.path.basename(p).startswith("ppo_stack_") for p in model_paths)
+    files = sorted(f for f in glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")) if f != stack or stacked)
     files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml"), *model_paths]
     h = hashlib.sha256()
     for path in files:
@@ -97,11 +103,9 @@ def run_suite(env, model, suite: dict) -> list[dict]:
 
 
 def make_eval_env(meta: dict):
-    from envs.traffic_env import make_env
-
     fixed = meta["algo"] == "fixed_time"
-    return make_env(horizon=cfg.HORIZON, fixed_ts=fixed,
-                    sensing_range=None if fixed else cfg.sensing_range(meta["sensing"]))
+    return cfg.make_agent_env(meta["algo"], horizon=cfg.HORIZON, fixed_ts=fixed,
+                              sensing_range=None if fixed else cfg.sensing_range(meta["sensing"]))
 
 
 def evaluate_one(name: str, eval_seeds: list[int]) -> str:
@@ -231,7 +235,7 @@ def report() -> None:
             "recovered_pct": 100 * len(rec) / len(eps), "recovery_median_s": np.median(rec) if rec else None,
             "reacted_pct": 100 * len(rea) / len(eps), "reaction_median_s": np.median(rea) if rea else None,
         })
-    order = {"fixed_time": 0, "ppo": 1, "rppo": 2}
+    order = {"fixed_time": 0, "ppo": 1, "ppo_stack": 2, "rppo": 3}
     summary.sort(key=lambda s: (disruptions.index(s["disruption"]), order.get(s["algo"], 9),
                                 sensing_key(s["sensing"]) if s["sensing"] != "-" else -1))
     with open(os.path.join(cfg.SWEEP_DIR, "summary.csv"), "w", newline="") as f:
@@ -268,14 +272,14 @@ def plot_sweep(summary: list[dict], disruptions: list[str]) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"ppo": "#4c78a8", "rppo": "#f58518"}
-    labels = {"ppo": "PPO (no memory)", "rppo": "RecurrentPPO (memory)"}
+    colors = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b"}
+    labels = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo": "RecurrentPPO (memory)"}
     fig, axes = plt.subplots(1, len(disruptions), figsize=(4.2 * len(disruptions), 3.8), squeeze=False)
     for ax, dis in zip(axes[0], disruptions):
         rows = [s for s in summary if s["disruption"] == dis]
         sens = sorted({s["sensing"] for s in rows if s["algo"] != "fixed_time"}, key=sensing_key)
         x = np.arange(len(sens))
-        for algo in ("ppo", "rppo"):
+        for algo in ("ppo", "ppo_stack", "rppo"):
             pts = {s["sensing"]: s for s in rows if s["algo"] == algo}
             xs = [i for i, se in enumerate(sens) if se in pts]
             if xs:
@@ -332,7 +336,7 @@ def progress_report() -> None:
     if not sens:
         raise SystemExit("no trained models to report on")
 
-    colors = {"ppo": "#4c78a8", "rppo": "#f58518"}
+    colors = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b"}
     fig, axes = plt.subplots(len(cases), len(sens), figsize=(3.4 * len(sens), 2.9 * len(cases)),
                              sharex=True, sharey="row", squeeze=False)
     for i, case in enumerate(cases):
@@ -340,7 +344,7 @@ def progress_report() -> None:
               + (f" (fixed-time {fixed[case]:.1f})" if case in fixed else ""))
         for j, s in enumerate(sens):
             ax = axes[i][j]
-            for algo in ("ppo", "rppo"):
+            for algo in ("ppo", "ppo_stack", "rppo"):
                 by_steps: dict[int, list] = {}
                 for seed in sorted({k[3] for k in val if k[:3] == (case, algo, s)}):
                     pts = sorted((k[4], v) for k, v in val.items() if k[:4] == (case, algo, s, seed))

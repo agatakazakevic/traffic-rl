@@ -67,7 +67,7 @@ python scripts/pilot_memory.py --plot                           # -> runs/pilot/
 It's a single-seed pilot to check the direction, not the final experiment.
 
 ## Main experiment: sensing-range sweep
-The question: **how much can memory make up for limited sensing, and what does the agent learn to infer?** PPO (no memory) and RecurrentPPO (LSTM memory) are trained with stop-line detectors of 25, 50, 100 and 150 m, and with full-lane sensing. Settings shared by all scripts are in `scripts/sweep_config.py`; change them only by team agreement.
+The question: **how much can memory make up for limited sensing, and what does the agent learn to infer?** PPO (no memory), PPO with frame stacking (the last 30 s of readings, `ppo_stack`) and RecurrentPPO (LSTM memory) are trained with stop-line detectors of 25, 50, 100 and 150 m, and with full-lane sensing. Frame stacking tests whether a short, fixed window of past readings is enough, or whether an LSTM is needed. Settings shared by all scripts are in `scripts/sweep_config.py`; change them only by team agreement.
 
 ### 1. Train, split across laptops by seed
 Each laptop runs **every** algorithm and sensing range, for its **own seeds**. Don't split by algorithm: if one laptop trained all the PPO agents and another all the RecurrentPPO ones, any difference between laptops would look like an effect of memory.

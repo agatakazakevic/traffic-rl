@@ -50,8 +50,6 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
     from stable_baselines3.common.callbacks import BaseCallback
     from stable_baselines3.common.monitor import Monitor
 
-    from envs.traffic_env import make_env
-
     torch.set_num_threads(1)  # one core per job; parallel jobs would otherwise fight over cores
     name = cfg.run_name(algo, sensing, seed)
     base = os.path.join(cfg.MODEL_DIR, name)
@@ -67,7 +65,8 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
             return True
 
     env = Monitor(
-        make_env(split="train", seed=seed, horizon=cfg.HORIZON, sensing_range=cfg.sensing_range(sensing)),
+        cfg.make_agent_env(algo, split="train", seed=seed, horizon=cfg.HORIZON,
+                           sensing_range=cfg.sensing_range(sensing)),
         filename=base,  # -> <name>.monitor.csv
     )
     kwargs = dict(policy_kwargs=dict(lstm_hidden_size=cfg.LSTM_HIDDEN)) if algo == "rppo" else {}
@@ -76,7 +75,8 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
 
     meta = {"name": name, "algo": algo, "sensing": sensing, "seed": seed, "steps": steps,
             "horizon": cfg.HORIZON, "hyperparams": cfg.HYPERPARAMS,
-            "lstm_hidden": cfg.LSTM_HIDDEN if algo == "rppo" else None, **cfg.provenance()}
+            "lstm_hidden": cfg.LSTM_HIDDEN if algo == "rppo" else None,
+            "frame_stack": cfg.FRAME_STACK if algo == "ppo_stack" else None, **cfg.provenance()}
     t0 = time.time()
     print(f"training {name} for {steps} steps", flush=True)
     model.learn(total_timesteps=steps, callback=SaveCheckpoints())

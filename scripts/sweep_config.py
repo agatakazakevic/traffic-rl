@@ -21,12 +21,14 @@ PROGRESS_DIR = os.path.join(SWEEP_DIR, "progress")
 PROBE_DIR = os.path.join(SWEEP_DIR, "probe")
 
 SENSING = ["25", "50", "100", "150", "full"]  # detector range in metres, or the whole lane
-ALGOS = ["ppo", "rppo"]                       # rppo = RecurrentPPO (LSTM memory)
+ALGOS = ["ppo", "rppo", "ppo_stack"]          # rppo = RecurrentPPO (LSTM memory); ppo_stack = PPO + last
+                                              # FRAME_STACK observations (fixed-length memory)
 HORIZON = 3600                                # one simulated hour per episode
 DEFAULT_STEPS = 1_000_000                     # 300k was too short (seed 0, surge)
 CHECKPOINT_EVERY = 100_000                    # steps; used to see where performance levels off
 
 HYPERPARAMS = dict(learning_rate=3e-4, n_steps=1024, batch_size=256, gamma=0.99, ent_coef=0.01)
+FRAME_STACK = 6   # ppo_stack sees the last 6 decisions = 30 s of readings
 LSTM_HIDDEN = 64  # small LSTM: ~4x cheaper than the default 256, plenty for a 29-number input
 
 TRACKED_PACKAGES = ["eclipse-sumo", "libsumo", "sumo-rl", "stable-baselines3", "sb3-contrib",
@@ -52,8 +54,19 @@ def checkpoints(name: str) -> dict[int, str]:
     return dict(sorted(found.items()))
 
 
+def make_agent_env(algo: str, **env_kwargs):
+    """The environment an agent of this kind sees: frame-stacked for ppo_stack."""
+    from envs.traffic_env import make_env
+
+    env = make_env(**env_kwargs)
+    if algo == "ppo_stack":
+        from envs.frame_stack import FrameStack
+        env = FrameStack(env, FRAME_STACK)
+    return env
+
+
 def algo_class(algo: str):
-    if algo == "ppo":
+    if algo in ("ppo", "ppo_stack"):
         from stable_baselines3 import PPO
         return PPO
     if algo == "rppo":
