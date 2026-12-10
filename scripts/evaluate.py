@@ -8,6 +8,11 @@ every model faces exactly the same test:
     python scripts/evaluate.py --report-only      # just redo the tables and plots
     python scripts/evaluate.py --progress --jobs 8   # was training long enough?
 
+Controllers: every trained model, plus two baselines without learning: "fixed_time"
+(one timing plan, ignores the sensors) and "actuated_<range>" (scripts/actuated.py: extends
+the green while the detectors see traffic, with the same detector range as the agents;
+settings tuned per range by scripts/tune_actuated.py, which must be run first).
+
 Test scenarios: envs.scenarios.eval_suite(), i.e. surge and flip (seen in training),
 lane closure and sensor failure (never seen), and undisrupted controls, 5 traffic
 seeds each. The headline number is the BACKLOG: stopped cars plus cars waiting to
@@ -43,18 +48,40 @@ import numpy as np  # noqa: E402
 
 import sweep_config as cfg  # noqa: E402
 
+ACTUATED_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "actuated.py")
+BASELINES = ["fixed_time"] + [f"actuated_{s}" for s in cfg.SENSING]
+
+
+ALGO_ORDER = {"fixed_time": 0, "actuated": 1, "ppo": 2, "ppo_stack": 3, "ppo_stack_2min": 4,
+              "ppo_stack_5min": 5, "ppo_stack_mg15": 6, "ppo_stack_fix": 7, "rppo": 8}
+ALGO_COLORS = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b", "actuated": "#6b6b6b",
+               "ppo_stack_fix": "#b279a2", "ppo_stack_2min": "#2e8b57", "ppo_stack_5min": "#1b5e3b",
+               "ppo_stack_mg15": "#e45756"}
+ALGO_LABELS = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo": "RecurrentPPO (memory)",
+               "actuated": "actuated (no learning)", "ppo_stack_fix": "PPO + last 30 s, backlog reward + clock",
+               "ppo_stack_2min": "PPO + last 2 min", "ppo_stack_5min": "PPO + last 5 min",
+               "ppo_stack_mg15": "PPO + last 30 s, min green 15 s"}
+
+
+def is_baseline(name: str) -> bool:
+    return name in BASELINES
+
+
 METRICS = ["mean_backlog", "mean_queue", "mean_pending", "throughput", "teleports", "recovery_s", "reaction_s", "forced_switches"]
 
 
 def fingerprint(*model_paths: str) -> str:
     """Changes when a model file, the environment/metrics code or the network changes.
 
-    envs/frame_stack.py only counts for frame-stacked models, so adding it left the
-    results of the other agents valid.
+    envs/frame_stack.py only counts for frame-stacked models and envs/reward_fix.py only
+    for ppo_stack_fix models, so adding them left the results of the other agents valid.
     """
-    stack = os.path.join(cfg.ROOT, "envs", "frame_stack.py")
-    stacked = any(os.path.basename(p).startswith("ppo_stack_") for p in model_paths)
-    files = sorted(f for f in glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")) if f != stack or stacked)
+    optional = {os.path.join(cfg.ROOT, "envs", "frame_stack.py"): "ppo_stack_",
+                os.path.join(cfg.ROOT, "envs", "reward_fix.py"): "ppo_stack_fix_",
+                os.path.join(cfg.ROOT, "envs", "switch_limits.py"): "ppo_stack_mg15_"}
+    names = [os.path.basename(p) for p in model_paths]
+    used = {f for f, prefix in optional.items() if any(n.startswith(prefix) for n in names)}
+    files = sorted(f for f in glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")) if f not in optional or f in used)
     files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml"), *model_paths]
     h = hashlib.sha256()
     for path in files:
@@ -69,12 +96,20 @@ def model_path(name: str) -> str:
 
 
 def test_fingerprint(name: str) -> str:
-    return fingerprint() if name == "fixed_time" else fingerprint(model_path(name))
+    if name == "fixed_time":
+        return fingerprint()
+    if name.startswith("actuated_"):
+        # redone when the controller code or its tuned settings change
+        from actuated import tuning_path
+        return fingerprint(ACTUATED_FILE, tuning_path(cfg.SWEEP_DIR))
+    return fingerprint(model_path(name))
 
 
 def read_meta(name: str) -> dict:
     if name == "fixed_time":
         return {"algo": "fixed_time", "sensing": "-", "seed": None}
+    if name.startswith("actuated_"):
+        return {"algo": "actuated", "sensing": name[len("actuated_"):], "seed": None}
     with open(os.path.join(cfg.MODEL_DIR, name + ".json")) as f:
         return json.load(f)
 
@@ -116,8 +151,14 @@ def evaluate_one(name: str, eval_seeds: list[int]) -> str:
 
     torch.set_num_threads(1)
     fp, meta = test_fingerprint(name), read_meta(name)
-    model = None if name == "fixed_time" else cfg.algo_class(meta["algo"]).load(model_path(name), device="cpu")
     env = make_eval_env(meta)
+    if name == "fixed_time":
+        model = None
+    elif meta["algo"] == "actuated":
+        from actuated import ActuatedController, load_tuned
+        model = ActuatedController(env, **load_tuned(cfg.SWEEP_DIR, meta["sensing"]))
+    else:
+        model = cfg.algo_class(meta["algo"]).load(model_path(name), device="cpu")
     rows = [{"controller": name, "algo": meta["algo"], "sensing": meta["sensing"], "train_seed": meta["seed"], **r}
             for r in run_suite(env, model, eval_suite(seeds=tuple(eval_seeds), horizon=cfg.HORIZON))]
     env.close()
@@ -129,7 +170,7 @@ def evaluate_one(name: str, eval_seeds: list[int]) -> str:
 
 def progress_files(name: str) -> dict[int, str]:
     """{training steps: model file}: all checkpoints plus the final model."""
-    if name == "fixed_time":
+    if is_baseline(name):
         return {}
     return {**cfg.checkpoints(name), read_meta(name)["steps"]: model_path(name)}
 
@@ -188,7 +229,7 @@ def report() -> None:
         with open(path) as f:
             cached = json.load(f)
         name = os.path.basename(path)[:-5]
-        if name != "fixed_time" and not os.path.exists(model_path(name)):
+        if not is_baseline(name) and not os.path.exists(model_path(name)):
             print(f"WARNING: ignoring results for {name}: its model is no longer in {cfg.MODEL_DIR}")
             continue
         if cached.get("fingerprint") != test_fingerprint(name):
@@ -235,7 +276,7 @@ def report() -> None:
             "recovered_pct": 100 * len(rec) / len(eps), "recovery_median_s": np.median(rec) if rec else None,
             "reacted_pct": 100 * len(rea) / len(eps), "reaction_median_s": np.median(rea) if rea else None,
         })
-    order = {"fixed_time": 0, "ppo": 1, "ppo_stack": 2, "rppo": 3}
+    order = ALGO_ORDER
     summary.sort(key=lambda s: (disruptions.index(s["disruption"]), order.get(s["algo"], 9),
                                 sensing_key(s["sensing"]) if s["sensing"] != "-" else -1))
     with open(os.path.join(cfg.SWEEP_DIR, "summary.csv"), "w", newline="") as f:
@@ -248,12 +289,12 @@ def report() -> None:
 
     for dis in disruptions:
         print(f"\n{dis}" + (f"  (control: {EVAL_CONTROLS[dis]})" if dis in EVAL_CONTROLS else "  (control, no disruption)"))
-        print(f"  {'controller':10s} {'sensing':>7s} {'seeds':>5s} {'backlog':>14s} {'vs ctrl':>8s} {'queue':>6s} "
+        print(f"  {'controller':15s} {'sensing':>7s} {'seeds':>5s} {'backlog':>14s} {'vs ctrl':>8s} {'queue':>6s} "
               f"{'pending':>7s} {'served':>6s} {'recovered':>9s} {'median':>6s} {'reacted':>7s} {'median':>6s}")
         for s in summary:
             if s["disruption"] != dis:
                 continue
-            print(f"  {s['algo']:10s} {s['sensing']:>7s} {s['train_seeds']:>5d} "
+            print(f"  {s['algo']:15s} {s['sensing']:>7s} {s['train_seeds']:>5d} "
                   f"{s['backlog_mean']:7.1f} ± {fmt(s['backlog_std'], '4.1f'):>4s} "
                   f"{fmt(s['backlog_vs_no_disruption'], '+8.1f'):>8s} {s['queue_mean']:6.1f} {s['pending_mean']:7.1f} "
                   f"{s['throughput']:6.0f} "
@@ -272,20 +313,20 @@ def plot_sweep(summary: list[dict], disruptions: list[str]) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colors = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b"}
-    labels = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo": "RecurrentPPO (memory)"}
+    colors, labels = ALGO_COLORS, ALGO_LABELS
     fig, axes = plt.subplots(1, len(disruptions), figsize=(4.2 * len(disruptions), 3.8), squeeze=False)
     for ax, dis in zip(axes[0], disruptions):
         rows = [s for s in summary if s["disruption"] == dis]
         sens = sorted({s["sensing"] for s in rows if s["algo"] != "fixed_time"}, key=sensing_key)
         x = np.arange(len(sens))
-        for algo in ("ppo", "ppo_stack", "rppo"):
+        for algo in [a for a in ALGO_ORDER if a != "fixed_time" and any(s["algo"] == a for s in rows)]:
             pts = {s["sensing"]: s for s in rows if s["algo"] == algo}
             xs = [i for i, se in enumerate(sens) if se in pts]
             if xs:
                 ax.errorbar(xs, [pts[sens[i]]["backlog_mean"] for i in xs],
                             yerr=[pts[sens[i]]["backlog_std"] or 0 for i in xs],
-                            marker="o", capsize=3, color=colors[algo], label=labels[algo])
+                            marker="s" if algo == "actuated" else "o", ls=":" if algo == "actuated" else "-",
+                            capsize=3, color=colors[algo], label=labels[algo])
         fixed = [s for s in rows if s["algo"] == "fixed_time"]
         if fixed:
             ax.axhline(fixed[0]["backlog_mean"], ls="--", color="#9aa0a6", label="fixed-time")
@@ -310,7 +351,7 @@ def progress_report() -> None:
     rows = []
     for path in sorted(glob.glob(os.path.join(cfg.PROGRESS_DIR, "*.json"))):
         name = os.path.basename(path)[:-5]
-        if name != "fixed_time" and not os.path.exists(model_path(name)):
+        if not is_baseline(name) and not os.path.exists(model_path(name)):
             continue
         with open(path) as f:
             cached = json.load(f)
@@ -336,7 +377,7 @@ def progress_report() -> None:
     if not sens:
         raise SystemExit("no trained models to report on")
 
-    colors = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b"}
+    colors = ALGO_COLORS
     fig, axes = plt.subplots(len(cases), len(sens), figsize=(3.4 * len(sens), 2.9 * len(cases)),
                              sharex=True, sharey="row", squeeze=False)
     for i, case in enumerate(cases):
@@ -344,7 +385,7 @@ def progress_report() -> None:
               + (f" (fixed-time {fixed[case]:.1f})" if case in fixed else ""))
         for j, s in enumerate(sens):
             ax = axes[i][j]
-            for algo in ("ppo", "ppo_stack", "rppo"):
+            for algo in [a for a in ALGO_ORDER if a not in ("fixed_time", "actuated")]:
                 by_steps: dict[int, list] = {}
                 for seed in sorted({k[3] for k in val if k[:3] == (case, algo, s)}):
                     pts = sorted((k[4], v) for k, v in val.items() if k[:4] == (case, algo, s, seed))
@@ -408,7 +449,8 @@ def main():
             fp = fingerprint(*progress_files(name).values()) if a.progress else test_fingerprint(name)
             return cached["eval_seeds"] != seeds or cached.get("fingerprint") != fp
 
-        todo = [n for n in ["fixed_time"] + [m["name"] for m in metas] if needs_run(n)]
+        baselines = ["fixed_time"] if a.progress else BASELINES  # actuated has no checkpoints to track
+        todo = [n for n in baselines + [m["name"] for m in metas] if needs_run(n)]
         print(f"{len(metas)} trained models found; evaluating {len(todo)} controllers "
               f"({len(seeds)} episodes per case{', every checkpoint' if a.progress else ''}), {a.jobs} at a time")
         # a fresh process per model: libsumo allows only one simulation per process

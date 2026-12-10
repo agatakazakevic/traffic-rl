@@ -69,14 +69,18 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
                            sensing_range=cfg.sensing_range(sensing)),
         filename=base,  # -> <name>.monitor.csv
     )
-    kwargs = dict(policy_kwargs=dict(lstm_hidden_size=cfg.LSTM_HIDDEN)) if algo == "rppo" else {}
-    policy = "MlpLstmPolicy" if algo == "rppo" else "MlpPolicy"
+    base_algo = cfg.base_algo(algo)
+    kwargs = dict(policy_kwargs=dict(lstm_hidden_size=cfg.LSTM_HIDDEN)) if base_algo == "rppo" else {}
+    policy = "MlpLstmPolicy" if base_algo == "rppo" else "MlpPolicy"
     model = cfg.algo_class(algo)(policy, env, seed=seed, verbose=0, **cfg.HYPERPARAMS, **kwargs)
 
     meta = {"name": name, "algo": algo, "sensing": sensing, "seed": seed, "steps": steps,
             "horizon": cfg.HORIZON, "hyperparams": cfg.HYPERPARAMS,
-            "lstm_hidden": cfg.LSTM_HIDDEN if algo == "rppo" else None,
-            "frame_stack": cfg.FRAME_STACK if algo == "ppo_stack" else None, **cfg.provenance()}
+            "lstm_hidden": cfg.LSTM_HIDDEN if base_algo == "rppo" else None,
+            "frame_stack": cfg.frame_stack(algo),
+            "min_green": cfg.VARIANT_MIN_GREEN.get(algo, 5),
+            "reward": "backlog" if algo == "ppo_stack_fix" else "diff-waiting-time",
+            "green_clock": algo == "ppo_stack_fix", **cfg.provenance()}
     t0 = time.time()
     print(f"training {name} for {steps} steps", flush=True)
     model.learn(total_timesteps=steps, callback=SaveCheckpoints())
@@ -145,7 +149,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, nargs="+", required=True, help="training seeds to run on this laptop")
     ap.add_argument("--sensing", nargs="+", default=cfg.SENSING, help=f"default: {' '.join(cfg.SENSING)}")
-    ap.add_argument("--algo", nargs="+", default=cfg.ALGOS, choices=cfg.ALGOS)
+    ap.add_argument("--algo", nargs="+", default=cfg.ALGOS, choices=cfg.ALL_ALGOS,
+                    help=f"default: {' '.join(cfg.ALGOS)}; extra: {' '.join(cfg.VARIANTS)}")
     ap.add_argument("--steps", type=int, default=cfg.DEFAULT_STEPS)
     ap.add_argument("--jobs", type=int, default=1, help="trainings to run in parallel (one core each)")
     ap.add_argument("--overwrite", action="store_true",

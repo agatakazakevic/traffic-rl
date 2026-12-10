@@ -29,6 +29,19 @@ CHECKPOINT_EVERY = 100_000                    # steps; used to see where perform
 
 HYPERPARAMS = dict(learning_rate=3e-4, n_steps=1024, batch_size=256, gamma=0.99, ent_coef=0.01)
 FRAME_STACK = 6   # ppo_stack sees the last 6 decisions = 30 s of readings
+
+# Extra agents, not part of the default sweep (train them with --algo <name>).
+# "ppo_stack_fix" = ppo_stack + the two fixes in envs/reward_fix.py: a reward equal to
+# minus the backlog (incl. cars waiting to enter) and the green-time clock as input.
+# "ppo_stack_2min" / "ppo_stack_5min" = ppo_stack with a longer memory: the last 24 / 60
+# decisions (2 / 5 minutes) instead of 6 (30 s).
+# "ppo_stack_mg15" = ppo_stack whose greens last at least 15 s (envs/switch_limits.py),
+# against over-switching.
+VARIANTS = {"ppo_stack_fix": "ppo_stack", "ppo_stack_2min": "ppo_stack",
+            "ppo_stack_5min": "ppo_stack", "ppo_stack_mg15": "ppo_stack"}  # agent -> the agent it is built on
+VARIANT_FRAME_STACK = {"ppo_stack_2min": 24, "ppo_stack_5min": 60}
+VARIANT_MIN_GREEN = {"ppo_stack_mg15": 15}
+ALL_ALGOS = ALGOS + list(VARIANTS)
 LSTM_HIDDEN = 64  # small LSTM: ~4x cheaper than the default 256, plenty for a 29-number input
 
 TRACKED_PACKAGES = ["eclipse-sumo", "libsumo", "sumo-rl", "stable-baselines3", "sb3-contrib",
@@ -54,18 +67,38 @@ def checkpoints(name: str) -> dict[int, str]:
     return dict(sorted(found.items()))
 
 
+def base_algo(algo: str) -> str:
+    """ppo_stack_fix -> ppo_stack; the default agents map to themselves."""
+    return VARIANTS.get(algo, algo)
+
+
+def frame_stack(algo: str):
+    """How many observations a frame-stacked agent sees; None for the others."""
+    if base_algo(algo) != "ppo_stack":
+        return None
+    return VARIANT_FRAME_STACK.get(algo, FRAME_STACK)
+
+
 def make_agent_env(algo: str, **env_kwargs):
-    """The environment an agent of this kind sees: frame-stacked for ppo_stack."""
+    """The environment an agent of this kind sees: frame-stacked for ppo_stack(_fix),
+    with the backlog reward and green-time clock for ppo_stack_fix."""
     from envs.traffic_env import make_env
 
     env = make_env(**env_kwargs)
-    if algo == "ppo_stack":
+    if algo in VARIANT_MIN_GREEN:
+        from envs.switch_limits import MinGreen
+        env = MinGreen(env, VARIANT_MIN_GREEN[algo])
+    if algo == "ppo_stack_fix":
+        from envs.reward_fix import BacklogReward, GreenClock
+        env = BacklogReward(GreenClock(env))
+    if base_algo(algo) == "ppo_stack":
         from envs.frame_stack import FrameStack
-        env = FrameStack(env, FRAME_STACK)
+        env = FrameStack(env, frame_stack(algo))
     return env
 
 
 def algo_class(algo: str):
+    algo = base_algo(algo)
     if algo in ("ppo", "ppo_stack"):
         from stable_baselines3 import PPO
         return PPO
