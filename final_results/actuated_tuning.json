@@ -1,0 +1,311 @@
+{
+ "val_seeds": [
+  200,
+  201,
+  202
+ ],
+ "chosen": {
+  "full": {
+   "extend_on": "queue",
+   "min_green": 5
+  },
+  "100": {
+   "extend_on": "presence",
+   "min_green": 5
+  },
+  "150": {
+   "extend_on": "queue",
+   "min_green": 5
+  },
+  "50": {
+   "extend_on": "presence",
+   "min_green": 5
+  },
+  "25": {
+   "extend_on": "presence",
+   "min_green": 5
+  }
+ },
+ "scores": {
+  "full": [
+   {
+    "extend_on": "presence",
+    "min_green": 5,
+    "mean_backlog": 202.1752314814815,
+    "per_case": {
+     "surge": 235.8013888888889,
+     "flip": 168.54907407407407
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 10,
+    "mean_backlog": 202.44143518518518,
+    "per_case": {
+     "surge": 235.8013888888889,
+     "flip": 169.08148148148146
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 15,
+    "mean_backlog": 211.45717592592592,
+    "per_case": {
+     "surge": 236.22824074074074,
+     "flip": 186.68611111111113
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 5,
+    "mean_backlog": 45.816435185185185,
+    "per_case": {
+     "surge": 62.70648148148148,
+     "flip": 28.92638888888889
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 10,
+    "mean_backlog": 56.71851851851852,
+    "per_case": {
+     "surge": 76.06944444444446,
+     "flip": 37.367592592592594
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 15,
+    "mean_backlog": 74.2074074074074,
+    "per_case": {
+     "surge": 97.49212962962963,
+     "flip": 50.92268518518518
+    }
+   }
+  ],
+  "100": [
+   {
+    "extend_on": "presence",
+    "min_green": 5,
+    "mean_backlog": 90.08726851851853,
+    "per_case": {
+     "surge": 136.28657407407408,
+     "flip": 43.887962962962966
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 10,
+    "mean_backlog": 92.66388888888889,
+    "per_case": {
+     "surge": 135.38796296296297,
+     "flip": 49.93981481481482
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 15,
+    "mean_backlog": 91.30324074074073,
+    "per_case": {
+     "surge": 134.45138888888889,
+     "flip": 48.15509259259259
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 5,
+    "mean_backlog": 100.10324074074074,
+    "per_case": {
+     "surge": 159.75,
+     "flip": 40.45648148148148
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 10,
+    "mean_backlog": 237.56550925925924,
+    "per_case": {
+     "surge": 256.64768518518514,
+     "flip": 218.48333333333335
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 15,
+    "mean_backlog": 419.20902777777775,
+    "per_case": {
+     "surge": 463.73935185185184,
+     "flip": 374.67870370370366
+    }
+   }
+  ],
+  "150": [
+   {
+    "extend_on": "presence",
+    "min_green": 5,
+    "mean_backlog": 122.74537037037038,
+    "per_case": {
+     "surge": 147.51481481481483,
+     "flip": 97.97592592592594
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 10,
+    "mean_backlog": 126.9689814814815,
+    "per_case": {
+     "surge": 150.550462962963,
+     "flip": 103.3875
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 15,
+    "mean_backlog": 134.48680555555558,
+    "per_case": {
+     "surge": 146.57592592592593,
+     "flip": 122.3976851851852
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 5,
+    "mean_backlog": 81.42291666666667,
+    "per_case": {
+     "surge": 133.2212962962963,
+     "flip": 29.62453703703704
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 10,
+    "mean_backlog": 148.33194444444445,
+    "per_case": {
+     "surge": 218.36064814814813,
+     "flip": 78.30324074074075
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 15,
+    "mean_backlog": 343.09629629629626,
+    "per_case": {
+     "surge": 384.7824074074074,
+     "flip": 301.4101851851852
+    }
+   }
+  ],
+  "50": [
+   {
+    "extend_on": "presence",
+    "min_green": 5,
+    "mean_backlog": 62.47662037037037,
+    "per_case": {
+     "surge": 96.1375,
+     "flip": 28.81574074074074
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 10,
+    "mean_backlog": 63.14444444444443,
+    "per_case": {
+     "surge": 94.34212962962961,
+     "flip": 31.946759259259256
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 15,
+    "mean_backlog": 66.57986111111111,
+    "per_case": {
+     "surge": 97.98101851851852,
+     "flip": 35.1787037037037
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 5,
+    "mean_backlog": 508.41412037037037,
+    "per_case": {
+     "surge": 582.6361111111111,
+     "flip": 434.1921296296296
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 10,
+    "mean_backlog": 393.16712962962964,
+    "per_case": {
+     "surge": 457.6990740740741,
+     "flip": 328.6351851851852
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 15,
+    "mean_backlog": 407.581712962963,
+    "per_case": {
+     "surge": 454.3541666666667,
+     "flip": 360.8092592592593
+    }
+   }
+  ],
+  "25": [
+   {
+    "extend_on": "presence",
+    "min_green": 5,
+    "mean_backlog": 56.09328703703704,
+    "per_case": {
+     "surge": 86.58287037037037,
+     "flip": 25.6037037037037
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 10,
+    "mean_backlog": 58.26712962962963,
+    "per_case": {
+     "surge": 88.32175925925925,
+     "flip": 28.212500000000002
+    }
+   },
+   {
+    "extend_on": "presence",
+    "min_green": 15,
+    "mean_backlog": 57.0525462962963,
+    "per_case": {
+     "surge": 82.76064814814815,
+     "flip": 31.344444444444445
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 5,
+    "mean_backlog": 532.5960648148149,
+    "per_case": {
+     "surge": 634.5569444444445,
+     "flip": 430.6351851851852
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 10,
+    "mean_backlog": 421.2960648148148,
+    "per_case": {
+     "surge": 492.2731481481482,
+     "flip": 350.31898148148144
+    }
+   },
+   {
+    "extend_on": "queue",
+    "min_green": 15,
+    "mean_backlog": 409.29050925925924,
+    "per_case": {
+     "surge": 466.0787037037037,
+     "flip": 352.5023148148148
+    }
+   }
+  ]
+ }
+}
