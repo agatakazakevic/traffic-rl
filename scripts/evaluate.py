@@ -53,14 +53,25 @@ BASELINES = ["fixed_time"] + [f"actuated_{s}" for s in cfg.SENSING]
 
 
 ALGO_ORDER = {"fixed_time": 0, "actuated": 1, "ppo": 2, "ppo_stack": 3, "ppo_stack_2min": 4,
-              "ppo_stack_5min": 5, "ppo_stack_mg15": 6, "ppo_stack_fix": 7, "rppo": 8}
+              "ppo_stack_5min": 5, "ppo_stack_fix": 6, "rppo": 7,
+              "ppo_mg15": 8, "ppo_stack_mg15": 9, "rppo_mg15": 10,
+              "ppo_mg15_plt": 11, "ppo_stack_mg15_plt": 12, "ppo_stack_2min_mg15_plt": 13, "rppo_mg15_plt": 14,
+              "ppo_mg15_drop": 15, "ppo_stack_mg15_drop": 16, "rppo_mg15_drop": 17}
 ALGO_COLORS = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b", "actuated": "#6b6b6b",
                "ppo_stack_fix": "#b279a2", "ppo_stack_2min": "#2e8b57", "ppo_stack_5min": "#1b5e3b",
-               "ppo_stack_mg15": "#e45756"}
+               "ppo_stack_mg15": "#e45756", "ppo_mg15": "#9ecae9", "rppo_mg15": "#ffbf79",
+               "ppo_mg15_plt": "#4c78a8", "ppo_stack_mg15_plt": "#54a24b",
+               "ppo_stack_2min_mg15_plt": "#1b5e3b", "rppo_mg15_plt": "#f58518",
+               "ppo_mg15_drop": "#4c78a8", "ppo_stack_mg15_drop": "#54a24b", "rppo_mg15_drop": "#f58518"}
 ALGO_LABELS = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo": "RecurrentPPO (memory)",
                "actuated": "actuated (no learning)", "ppo_stack_fix": "PPO + last 30 s, backlog reward + clock",
                "ppo_stack_2min": "PPO + last 2 min", "ppo_stack_5min": "PPO + last 5 min",
-               "ppo_stack_mg15": "PPO + last 30 s, min green 15 s"}
+               "ppo_stack_mg15": "PPO + last 30 s, min green 15 s",
+               "ppo_mg15": "PPO (no memory), min green 15 s", "rppo_mg15": "RecurrentPPO, min green 15 s",
+               "ppo_mg15_plt": "PPO (no memory), platoons", "ppo_stack_mg15_plt": "PPO + last 30 s, platoons",
+               "ppo_stack_2min_mg15_plt": "PPO + last 2 min, platoons", "rppo_mg15_plt": "RecurrentPPO, platoons",
+               "ppo_mg15_drop": "PPO (no memory), flickering sensors", "ppo_stack_mg15_drop": "PPO + last 30 s, flickering sensors",
+               "rppo_mg15_drop": "RecurrentPPO, flickering sensors"}
 
 
 def is_baseline(name: str) -> bool:
@@ -76,11 +87,13 @@ def fingerprint(*model_paths: str) -> str:
     envs/frame_stack.py only counts for frame-stacked models and envs/reward_fix.py only
     for ppo_stack_fix models, so adding them left the results of the other agents valid.
     """
-    optional = {os.path.join(cfg.ROOT, "envs", "frame_stack.py"): "ppo_stack_",
-                os.path.join(cfg.ROOT, "envs", "reward_fix.py"): "ppo_stack_fix_",
-                os.path.join(cfg.ROOT, "envs", "switch_limits.py"): "ppo_stack_mg15_"}
+    optional = {os.path.join(cfg.ROOT, "envs", "frame_stack.py"): lambda n: n.startswith("ppo_stack_"),
+                os.path.join(cfg.ROOT, "envs", "reward_fix.py"): lambda n: n.startswith("ppo_stack_fix_"),
+                os.path.join(cfg.ROOT, "envs", "switch_limits.py"): lambda n: "mg15_" in n,
+                os.path.join(cfg.ROOT, "envs", "platoons.py"): lambda n: "_plt_" in n,
+                os.path.join(cfg.ROOT, "envs", "dropouts.py"): lambda n: "_drop_" in n}
     names = [os.path.basename(p) for p in model_paths]
-    used = {f for f, prefix in optional.items() if any(n.startswith(prefix) for n in names)}
+    used = {f for f, uses in optional.items() if any(uses(n) for n in names)}
     files = sorted(f for f in glob.glob(os.path.join(cfg.ROOT, "envs", "*.py")) if f not in optional or f in used)
     files += [os.path.join(cfg.ROOT, "nets", "single-4way", "intersection.net.xml"), *model_paths]
     h = hashlib.sha256()

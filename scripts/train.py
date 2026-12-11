@@ -80,7 +80,9 @@ def train_one(algo: str, sensing: str, seed: int, steps: int) -> None:
             "frame_stack": cfg.frame_stack(algo),
             "min_green": cfg.VARIANT_MIN_GREEN.get(algo, 5),
             "reward": "backlog" if algo == "ppo_stack_fix" else "diff-waiting-time",
-            "green_clock": algo == "ppo_stack_fix", **cfg.provenance()}
+            "green_clock": algo == "ppo_stack_fix",
+            "arrivals": "platoon" if algo in cfg.PLATOON_ALGOS else "poisson",
+            "sensor_dropouts": algo in cfg.DROPOUT_ALGOS, **cfg.provenance()}
     t0 = time.time()
     print(f"training {name} for {steps} steps", flush=True)
     model.learn(total_timesteps=steps, callback=SaveCheckpoints())

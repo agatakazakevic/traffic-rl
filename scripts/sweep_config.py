@@ -38,9 +38,19 @@ FRAME_STACK = 6   # ppo_stack sees the last 6 decisions = 30 s of readings
 # "ppo_stack_mg15" = ppo_stack whose greens last at least 15 s (envs/switch_limits.py),
 # against over-switching.
 VARIANTS = {"ppo_stack_fix": "ppo_stack", "ppo_stack_2min": "ppo_stack",
-            "ppo_stack_5min": "ppo_stack", "ppo_stack_mg15": "ppo_stack"}  # agent -> the agent it is built on
-VARIANT_FRAME_STACK = {"ppo_stack_2min": 24, "ppo_stack_5min": 60}
-VARIANT_MIN_GREEN = {"ppo_stack_mg15": 15}
+            "ppo_stack_5min": "ppo_stack", "ppo_stack_mg15": "ppo_stack",
+            "ppo_mg15": "ppo", "rppo_mg15": "rppo",
+            "ppo_mg15_plt": "ppo", "ppo_stack_mg15_plt": "ppo_stack",
+            "ppo_stack_2min_mg15_plt": "ppo_stack", "rppo_mg15_plt": "rppo",
+            "ppo_mg15_drop": "ppo", "ppo_stack_mg15_drop": "ppo_stack", "rppo_mg15_drop": "rppo"}  # agent -> the agent it is built on
+VARIANT_FRAME_STACK = {"ppo_stack_2min": 24, "ppo_stack_5min": 60, "ppo_stack_2min_mg15_plt": 24}
+VARIANT_MIN_GREEN = {"ppo_stack_mg15": 15, "ppo_mg15": 15, "rppo_mg15": 15,
+                     "ppo_mg15_plt": 15, "ppo_stack_mg15_plt": 15, "ppo_stack_2min_mg15_plt": 15, "rppo_mg15_plt": 15,
+                     "ppo_mg15_drop": 15, "ppo_stack_mg15_drop": 15, "rppo_mg15_drop": 15}
+# "*_plt" agents are trained on platoon arrivals (cars come in waves, envs/platoons.py)
+PLATOON_ALGOS = {"ppo_mg15_plt", "ppo_stack_mg15_plt", "ppo_stack_2min_mg15_plt", "rppo_mg15_plt"}
+# "*_drop" agents are trained with flickering sensors (short detector dropouts, envs/dropouts.py)
+DROPOUT_ALGOS = {"ppo_mg15_drop", "ppo_stack_mg15_drop", "rppo_mg15_drop"}
 ALL_ALGOS = ALGOS + list(VARIANTS)
 LSTM_HIDDEN = 64  # small LSTM: ~4x cheaper than the default 256, plenty for a 29-number input
 
@@ -79,12 +89,18 @@ def frame_stack(algo: str):
     return VARIANT_FRAME_STACK.get(algo, FRAME_STACK)
 
 
-def make_agent_env(algo: str, **env_kwargs):
+def make_agent_env(algo: str, dropouts: bool | None = None, **env_kwargs):
     """The environment an agent of this kind sees: frame-stacked for ppo_stack(_fix),
     with the backlog reward and green-time clock for ppo_stack_fix."""
     from envs.traffic_env import make_env
 
     env = make_env(**env_kwargs)
+    if algo in PLATOON_ALGOS:
+        from envs.platoons import PlatoonArrivals
+        env = PlatoonArrivals(env)  # must wrap the environment directly
+    if (algo in DROPOUT_ALGOS) if dropouts is None else dropouts:  # dropouts=True: also for other agents
+        from envs.dropouts import SensorDropouts
+        env = SensorDropouts(env)  # must wrap the environment directly
     if algo in VARIANT_MIN_GREEN:
         from envs.switch_limits import MinGreen
         env = MinGreen(env, VARIANT_MIN_GREEN[algo])
