@@ -56,13 +56,15 @@ ALGO_ORDER = {"fixed_time": 0, "actuated": 1, "ppo": 2, "ppo_stack": 3, "ppo_sta
               "ppo_stack_5min": 5, "ppo_stack_fix": 6, "rppo": 7,
               "ppo_mg15": 8, "ppo_stack_mg15": 9, "rppo_mg15": 10,
               "ppo_mg15_plt": 11, "ppo_stack_mg15_plt": 12, "ppo_stack_2min_mg15_plt": 13, "rppo_mg15_plt": 14,
-              "ppo_mg15_drop": 15, "ppo_stack_mg15_drop": 16, "rppo_mg15_drop": 17}
+              "ppo_mg15_drop": 15, "ppo_stack_mg15_drop": 16, "rppo_mg15_drop": 17,
+              "ppo_long": 18, "ppo_stack_long": 19, "rppo_long": 20}
 ALGO_COLORS = {"ppo": "#4c78a8", "rppo": "#f58518", "ppo_stack": "#54a24b", "actuated": "#6b6b6b",
                "ppo_stack_fix": "#b279a2", "ppo_stack_2min": "#2e8b57", "ppo_stack_5min": "#1b5e3b",
                "ppo_stack_mg15": "#e45756", "ppo_mg15": "#9ecae9", "rppo_mg15": "#ffbf79",
                "ppo_mg15_plt": "#4c78a8", "ppo_stack_mg15_plt": "#54a24b",
                "ppo_stack_2min_mg15_plt": "#1b5e3b", "rppo_mg15_plt": "#f58518",
-               "ppo_mg15_drop": "#4c78a8", "ppo_stack_mg15_drop": "#54a24b", "rppo_mg15_drop": "#f58518"}
+               "ppo_mg15_drop": "#4c78a8", "ppo_stack_mg15_drop": "#54a24b", "rppo_mg15_drop": "#f58518",
+               "ppo_long": "#1f3b5c", "ppo_stack_long": "#24572a", "rppo_long": "#a34f0b"}
 ALGO_LABELS = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo": "RecurrentPPO (memory)",
                "actuated": "actuated (no learning)", "ppo_stack_fix": "PPO + last 30 s, backlog reward + clock",
                "ppo_stack_2min": "PPO + last 2 min", "ppo_stack_5min": "PPO + last 5 min",
@@ -71,7 +73,9 @@ ALGO_LABELS = {"ppo": "PPO (no memory)", "ppo_stack": "PPO + last 30 s", "rppo":
                "ppo_mg15_plt": "PPO (no memory), platoons", "ppo_stack_mg15_plt": "PPO + last 30 s, platoons",
                "ppo_stack_2min_mg15_plt": "PPO + last 2 min, platoons", "rppo_mg15_plt": "RecurrentPPO, platoons",
                "ppo_mg15_drop": "PPO (no memory), flickering sensors", "ppo_stack_mg15_drop": "PPO + last 30 s, flickering sensors",
-               "rppo_mg15_drop": "RecurrentPPO, flickering sensors"}
+               "rppo_mg15_drop": "RecurrentPPO, flickering sensors",
+               "ppo_long": "PPO (no memory), trained longer", "ppo_stack_long": "PPO + last 30 s, trained longer",
+               "rppo_long": "RecurrentPPO, trained longer"}
 
 
 def is_baseline(name: str) -> bool:

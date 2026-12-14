@@ -42,7 +42,9 @@ VARIANTS = {"ppo_stack_fix": "ppo_stack", "ppo_stack_2min": "ppo_stack",
             "ppo_mg15": "ppo", "rppo_mg15": "rppo",
             "ppo_mg15_plt": "ppo", "ppo_stack_mg15_plt": "ppo_stack",
             "ppo_stack_2min_mg15_plt": "ppo_stack", "rppo_mg15_plt": "rppo",
-            "ppo_mg15_drop": "ppo", "ppo_stack_mg15_drop": "ppo_stack", "rppo_mg15_drop": "rppo"}  # agent -> the agent it is built on
+            "ppo_mg15_drop": "ppo", "ppo_stack_mg15_drop": "ppo_stack", "rppo_mg15_drop": "rppo",
+            # "*_long": the same agent trained further (scripts/continue_train.py)
+            "ppo_long": "ppo", "ppo_stack_long": "ppo_stack", "rppo_long": "rppo"}  # agent -> the agent it is built on
 VARIANT_FRAME_STACK = {"ppo_stack_2min": 24, "ppo_stack_5min": 60, "ppo_stack_2min_mg15_plt": 24}
 VARIANT_MIN_GREEN = {"ppo_stack_mg15": 15, "ppo_mg15": 15, "rppo_mg15": 15,
                      "ppo_mg15_plt": 15, "ppo_stack_mg15_plt": 15, "ppo_stack_2min_mg15_plt": 15, "rppo_mg15_plt": 15,
