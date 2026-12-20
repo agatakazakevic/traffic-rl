@@ -1,0 +1,521 @@
+WARNING: models come from 8 different git commits: ['3241c88', '358717e', '4e084cd', 'ab8bc68', 'e329fa6', 'eb50adc', 'eefb258', 'f2e0efe']
+WARNING: 28 models were trained with uncommitted code changes, e.g. ppo_long_100_s5
+WARNING: models were trained for different numbers of steps: [1000000, 3000000]
+147 trained models found; evaluating 0 controllers (5 episodes per case), 24 at a time
+
+none_ns50  (control, no disruption)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    27.8 ±    -        -   27.8     0.0   3557        0%     -s      0%     -s
+  actuated             25     1    32.5 ±    -        -   32.5     0.0   3550        0%     -s      0%     -s
+  actuated             50     1    37.9 ±    -        -   37.9     0.0   3547        0%     -s      0%     -s
+  actuated            100     1    44.7 ±    -        -   44.7     0.0   3537        0%     -s      0%     -s
+  actuated            150     1    31.7 ±    -        -   31.7     0.0   3549        0%     -s      0%     -s
+  actuated           full     1    32.0 ±    -        -   32.0     0.0   3550        0%     -s      0%     -s
+  ppo                  25     4    31.6 ±  0.7        -   31.6     0.0   3533        0%     -s      0%     -s
+  ppo                  50     4    28.9 ±  4.8        -   28.9     0.0   3540        0%     -s      0%     -s
+  ppo                 100     2    19.2 ±  1.7        -   19.2     0.0   3566        0%     -s      0%     -s
+  ppo                 150     2    19.7 ±  0.2        -   19.7     0.0   3564        0%     -s      0%     -s
+  ppo                full     2    23.7 ±  1.6        -   23.7     0.0   3554        0%     -s      0%     -s
+  ppo_stack            25     5    20.0 ±  1.2        -   20.0     0.0   3562        0%     -s      0%     -s
+  ppo_stack            50     5    18.8 ±  0.6        -   18.8     0.0   3565        0%     -s      0%     -s
+  ppo_stack_2min       25     3    23.3 ±  1.6        -   23.3     0.0   3557        0%     -s      0%     -s
+  ppo_stack_2min       50     3    22.5 ±  0.9        -   22.5     0.0   3557        0%     -s      0%     -s
+  ppo_stack_5min       25     3    28.5 ±  0.9        -   28.5     0.0   3543        0%     -s      0%     -s
+  ppo_stack_5min       50     3    21.2 ±  0.1        -   21.2     0.0   3559        0%     -s      0%     -s
+  ppo_stack_fix        25     3    29.6 ±  1.6        -   29.6     0.0   3541        0%     -s      0%     -s
+  ppo_stack_fix        50     3    18.7 ±  1.5        -   18.7     0.0   3566        0%     -s      0%     -s
+  rppo                 25     4    22.7 ±  1.7        -   22.7     0.0   3558        0%     -s      0%     -s
+  rppo                 50     4    18.6 ±  0.5        -   18.6     0.0   3567        0%     -s      0%     -s
+  rppo                100     2    18.6 ±  1.0        -   18.6     0.0   3567        0%     -s      0%     -s
+  rppo                150     2    17.9 ±  0.4        -   17.9     0.0   3568        0%     -s      0%     -s
+  rppo               full     2    19.0 ±  0.0        -   19.0     0.0   3566        0%     -s      0%     -s
+  ppo_mg15             25     5    22.4 ±  0.4        -   22.4     0.0   3564        0%     -s      0%     -s
+  ppo_mg15             50     5    21.4 ±  0.3        -   21.4     0.0   3565        0%     -s      0%     -s
+  ppo_stack_mg15       25     5    21.9 ±  0.6        -   21.9     0.0   3563        0%     -s      0%     -s
+  ppo_stack_mg15       50     5    21.8 ±  0.2        -   21.8     0.0   3563        0%     -s      0%     -s
+  rppo_mg15            25     5    22.3 ±  0.3        -   22.3     0.0   3563        0%     -s      0%     -s
+  rppo_mg15            50     5    22.3 ±  0.5        -   22.3     0.0   3562        0%     -s      0%     -s
+  ppo_mg15_plt         25     6    24.9 ±  1.8        -   24.9     0.0   3558        0%     -s      0%     -s
+  ppo_mg15_plt         50     3    23.7 ±  2.1        -   23.7     0.0   3561        0%     -s      0%     -s
+  ppo_stack_mg15_plt      25     6    36.1 ± 31.9        -   31.3     4.8   3534        0%     -s      0%     -s
+  ppo_stack_mg15_plt      50     3    22.4 ±  0.5        -   22.4     0.0   3557        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      25     3    25.4 ±  1.8        -   25.4     0.0   3559        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      50     3    25.4 ±  2.2        -   25.4     0.0   3562        0%     -s      0%     -s
+  rppo_mg15_plt        25     6    34.1 ± 20.0        -   31.9     2.2   3540        0%     -s      0%     -s
+  rppo_mg15_plt        50     3    22.6 ±  0.2        -   22.6     0.0   3560        0%     -s      0%     -s
+  ppo_mg15_drop        25     6    23.1 ±  0.8        -   23.1     0.0   3563        0%     -s      0%     -s
+  ppo_stack_mg15_drop      25     6    22.4 ±  0.2        -   22.4     0.0   3563        0%     -s      0%     -s
+  rppo_mg15_drop       25     6    24.8 ±  1.2        -   24.8     0.0   3560        0%     -s      0%     -s
+  ppo_long            100     2    18.1 ±  0.0        -   18.1     0.0   3567        0%     -s      0%     -s
+  ppo_long            150     2    18.3 ±  0.1        -   18.3     0.0   3565        0%     -s      0%     -s
+  ppo_long           full     2    20.1 ±  0.2        -   20.1     0.0   3565        0%     -s      0%     -s
+  rppo_long            25     2    21.3 ±  2.9        -   21.3     0.0   3563        0%     -s      0%     -s
+  rppo_long            50     2    18.1 ±  0.7        -   18.1     0.0   3566        0%     -s      0%     -s
+
+surge  (control: none_ns50)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    62.2 ±    -    +34.5   61.0     1.2   4105       40%  1700s      0%     -s
+  actuated             25     1    92.3 ±    -    +59.8   76.8    15.5   4103       60%  1820s     20%   660s
+  actuated             50     1    91.5 ±    -    +53.6   77.3    14.2   4097       80%  1868s      0%     -s
+  actuated            100     1   129.5 ±    -    +84.8   96.1    33.4   4090       60%  1955s     20%   145s
+  actuated            150     1   157.4 ±    -   +125.8   99.6    57.9   3975        0%     -s    100%   315s
+  actuated           full     1    74.7 ±    -    +42.7   67.6     7.1   4104      100%  1565s    100%   255s
+  ppo                  25     4   220.2 ± 19.0   +188.6   99.3   120.9   3686        0%     -s     10%   458s
+  ppo                  50     4   232.8 ± 40.5   +203.9   95.3   137.5   3655        0%     -s     15%   350s
+  ppo                 100     2    85.5 ±  9.1    +66.4   73.7    11.9   4090        0%     -s     30%   300s
+  ppo                 150     2    72.9 ±  1.9    +53.1   71.2     1.6   4096        0%     -s     80%   352s
+  ppo                full     2    81.6 ±  1.3    +57.9   78.7     2.9   4084        0%     -s    100%   470s
+  ppo_stack            25     5   143.7 ± 35.7   +123.7   88.4    55.3   3951        0%     -s      0%     -s
+  ppo_stack            50     5   139.1 ± 24.0   +120.3   84.7    54.3   3979        0%     -s      0%     -s
+  ppo_stack_2min       25     3   191.5 ± 24.6   +168.2   91.9    99.6   3794        0%     -s     27%   392s
+  ppo_stack_2min       50     3   180.4 ±  3.2   +157.8   86.5    93.9   3845        0%     -s      0%     -s
+  ppo_stack_5min       25     3   208.8 ±  8.2   +180.3   96.1   112.7   3726        0%     -s      0%     -s
+  ppo_stack_5min       50     3   175.2 ± 15.1   +154.0   83.5    91.8   3867        0%     -s      0%     -s
+  ppo_stack_fix        25     3   155.1 ± 37.6   +125.5   80.1    74.9   3860        0%     -s     93%   295s
+  ppo_stack_fix        50     3   114.7 ±  5.8    +96.0   77.6    37.1   3989        0%     -s     20%   340s
+  rppo                 25     4   166.9 ± 19.8   +144.1   97.7    69.2   3852        0%     -s     10%   558s
+  rppo                 50     4   123.1 ±  5.3   +104.5   83.7    39.4   4009        0%     -s      0%     -s
+  rppo                100     2    73.7 ±  5.4    +55.1   66.9     6.8   4115       30%  1970s     30%   395s
+  rppo                150     2    56.5 ±  1.3    +38.6   53.4     3.0   4122      100%  1825s     90%   315s
+  rppo               full     2    57.5 ±  4.4    +38.5   56.6     0.9   4121       90%  1895s    100%   385s
+  ppo_mg15             25     5    82.8 ± 15.7    +60.4   64.5    18.3   4096       36%  1895s     24%   515s
+  ppo_mg15             50     5    62.0 ±  7.9    +40.6   55.2     6.8   4118       76%  1850s     16%   545s
+  ppo_stack_mg15       25     5    68.1 ± 16.8    +46.2   58.9     9.2   4105       32%  1975s     72%   385s
+  ppo_stack_mg15       50     5    64.6 ±  7.3    +42.9   57.5     7.1   4115       80%  1922s     28%   565s
+  rppo_mg15            25     5    71.9 ± 19.0    +49.6   61.5    10.4   4095       36%  1940s     28%   565s
+  rppo_mg15            50     5    70.2 ± 14.9    +48.0   58.7    11.6   4111       52%  1835s     16%   475s
+  ppo_mg15_plt         25     6    87.3 ± 19.2    +62.3   68.3    18.9   4062       10%  1880s     47%   485s
+  ppo_mg15_plt         50     3    90.1 ± 25.7    +66.5   67.1    23.0   4034       33%  1865s     33%   530s
+  ppo_stack_mg15_plt      25     6    91.6 ± 45.9    +55.5   68.0    23.6   4038       20%  1900s     20%   355s
+  ppo_stack_mg15_plt      50     3    72.0 ±  8.4    +49.6   62.7     9.3   4100       20%  1905s     20%   250s
+  ppo_stack_2min_mg15_plt      25     3    97.5 ± 14.3    +72.2   75.3    22.2   4061        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      50     3   109.9 ± 16.9    +84.5   73.5    36.4   4040       13%  1962s      0%     -s
+  rppo_mg15_plt        25     6   106.8 ± 38.7    +72.7   74.0    32.8   3993        3%  2100s     60%   410s
+  rppo_mg15_plt        50     3    65.7 ±  1.2    +43.1   56.9     8.8   4106       40%  1992s     40%   630s
+  ppo_mg15_drop        25     6    79.1 ± 11.1    +56.0   66.5    12.6   4100       17%  1925s     10%   480s
+  ppo_stack_mg15_drop      25     6    76.6 ±  3.9    +54.2   65.7    10.9   4107       43%  1915s      0%     -s
+  rppo_mg15_drop       25     6    97.3 ± 26.3    +72.5   70.3    27.0   4060       23%  1835s     17%   540s
+  ppo_long            100     2    77.7 ± 10.7    +59.6   67.8     9.9   4102       20%  2015s     40%   282s
+  ppo_long            150     2    58.0 ±  7.9    +39.7   55.6     2.3   4118       50%  1845s    100%   292s
+  ppo_long           full     2    60.8 ±  6.5    +40.7   58.6     2.2   4116       40%  1995s    100%   280s
+  rppo_long            25     2   144.8 ± 23.8   +123.4   90.2    54.5   3924        0%     -s      0%     -s
+  rppo_long            50     2   104.8 ±  6.0    +86.7   88.7    16.0   4028        0%     -s      0%     -s
+
+none_ns75  (control, no disruption)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1   105.5 ±    -        -   84.1    21.4   3366        0%     -s      0%     -s
+  actuated             25     1    25.0 ±    -        -   25.0     0.0   3534        0%     -s      0%     -s
+  actuated             50     1    29.2 ±    -        -   29.2     0.0   3533        0%     -s      0%     -s
+  actuated            100     1    43.8 ±    -        -   43.5     0.3   3515        0%     -s      0%     -s
+  actuated            150     1    28.0 ±    -        -   28.0     0.0   3530        0%     -s      0%     -s
+  actuated           full     1    28.6 ±    -        -   28.6     0.0   3526        0%     -s      0%     -s
+  ppo                  25     4    39.6 ± 16.0        -   25.4    14.2   3445        0%     -s      0%     -s
+  ppo                  50     4    18.3 ±  3.2        -   18.1     0.2   3534        0%     -s      0%     -s
+  ppo                 100     2    14.9 ±  0.5        -   14.9     0.0   3546        0%     -s      0%     -s
+  ppo                 150     2    14.8 ±  0.1        -   14.8     0.0   3545        0%     -s      0%     -s
+  ppo                full     2    15.6 ±  0.4        -   15.6     0.0   3543        0%     -s      0%     -s
+  ppo_stack            25     5    20.3 ±  3.5        -   20.2     0.1   3536        0%     -s      0%     -s
+  ppo_stack            50     5    16.1 ±  0.7        -   16.1     0.0   3541        0%     -s      0%     -s
+  ppo_stack_2min       25     3    33.3 ± 19.3        -   27.2     6.1   3494        0%     -s      0%     -s
+  ppo_stack_2min       50     3    19.6 ±  2.5        -   19.5     0.0   3535        0%     -s      0%     -s
+  ppo_stack_5min       25     3    26.3 ±  6.1        -   25.0     1.3   3514        0%     -s      0%     -s
+  ppo_stack_5min       50     3    18.9 ±  1.7        -   18.9     0.0   3539        0%     -s      0%     -s
+  ppo_stack_fix        25     3    19.1 ±  3.7        -   19.1     0.0   3536        0%     -s      0%     -s
+  ppo_stack_fix        50     3    14.9 ±  0.7        -   14.9     0.0   3545        0%     -s      0%     -s
+  rppo                 25     4    20.5 ±  2.3        -   20.5     0.0   3535        0%     -s      0%     -s
+  rppo                 50     4    16.0 ±  0.4        -   16.0     0.0   3544        0%     -s      0%     -s
+  rppo                100     2    15.0 ±  0.7        -   15.0     0.0   3542        0%     -s      0%     -s
+  rppo                150     2    15.6 ±  1.0        -   15.6     0.0   3542        0%     -s      0%     -s
+  rppo               full     2    16.5 ±  0.6        -   16.5     0.0   3543        0%     -s      0%     -s
+  ppo_mg15             25     5    34.2 ± 17.6        -   31.2     3.0   3510        0%     -s      0%     -s
+  ppo_mg15             50     5    20.6 ±  0.5        -   20.6     0.0   3540        0%     -s      0%     -s
+  ppo_stack_mg15       25     5    24.2 ±  0.9        -   24.2     0.0   3535        0%     -s      0%     -s
+  ppo_stack_mg15       50     5    23.0 ±  1.2        -   23.0     0.0   3535        0%     -s      0%     -s
+  rppo_mg15            25     5    37.9 ± 10.8        -   35.5     2.4   3509        0%     -s      0%     -s
+  rppo_mg15            50     5    24.1 ±  1.8        -   24.1     0.0   3535        0%     -s      0%     -s
+  ppo_mg15_plt         25     6    23.8 ±  4.6        -   23.6     0.3   3531        0%     -s      0%     -s
+  ppo_mg15_plt         50     3    21.0 ±  0.4        -   21.0     0.0   3537        0%     -s      0%     -s
+  ppo_stack_mg15_plt      25     6    28.0 ± 14.6        -   25.9     2.1   3524        0%     -s      0%     -s
+  ppo_stack_mg15_plt      50     3    20.7 ±  1.2        -   20.7     0.0   3539        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      25     3    32.1 ±  1.6        -   32.0     0.2   3530        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      50     3    26.1 ±  0.6        -   26.1     0.0   3531        0%     -s      0%     -s
+  rppo_mg15_plt        25     6    27.0 ±  4.4        -   27.0     0.0   3529        0%     -s      0%     -s
+  rppo_mg15_plt        50     3    20.6 ±  2.0        -   20.6     0.0   3542        0%     -s      0%     -s
+  ppo_mg15_drop        25     6    31.0 ± 13.7        -   29.5     1.5   3523        0%     -s      0%     -s
+  ppo_stack_mg15_drop      25     6    27.1 ±  1.9        -   27.1     0.0   3532        0%     -s      0%     -s
+  rppo_mg15_drop       25     6    41.6 ± 32.5        -   33.6     8.0   3495        0%     -s      0%     -s
+  ppo_long            100     2    14.4 ±  0.2        -   14.4     0.0   3545        0%     -s      0%     -s
+  ppo_long            150     2    14.4 ±  0.3        -   14.4     0.0   3544        0%     -s      0%     -s
+  ppo_long           full     2    15.8 ±  0.5        -   15.8     0.0   3542        0%     -s      0%     -s
+  rppo_long            25     2    24.1 ±  2.0        -   24.0     0.1   3528        0%     -s      0%     -s
+  rppo_long            50     2    15.7 ±  0.6        -   15.7     0.0   3544        0%     -s      0%     -s
+
+flip  (control: none_ns75)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    71.5 ±    -    -34.0   68.0     3.5   3457      100%     0s      0%     -s
+  actuated             25     1    25.6 ±    -     +0.6   25.6     0.0   3573      100%     0s    100%   210s
+  actuated             50     1    29.7 ±    -     +0.6   29.7     0.0   3573      100%    50s    100%   225s
+  actuated            100     1    47.9 ±    -     +4.1   47.5     0.4   3559       80%     0s    100%   720s
+  actuated            150     1    28.8 ±    -     +0.8   28.8     0.0   3562      100%     0s    100%   225s
+  actuated           full     1    29.1 ±    -     +0.5   29.1     0.0   3564      100%     0s    100%   225s
+  ppo                  25     4    43.0 ±  7.0     +3.4   30.2    12.8   3440       75%  1015s    100%   185s
+  ppo                  50     4    20.4 ±  4.1     +2.2   20.4     0.0   3566       90%     0s    100%   158s
+  ppo                 100     2    15.4 ±  0.1     +0.5   15.4     0.0   3582      100%     0s    100%   165s
+  ppo                 150     2    15.6 ±  0.4     +0.7   15.6     0.0   3582      100%     0s    100%   165s
+  ppo                full     2    16.3 ±  0.1     +0.7   16.3     0.0   3583      100%     0s    100%   158s
+  ppo_stack            25     5    21.7 ±  2.1     +1.4   21.7     0.0   3559       96%     0s    100%   205s
+  ppo_stack            50     5    16.7 ±  0.9     +0.7   16.7     0.0   3579      100%     0s    100%   165s
+  ppo_stack_2min       25     3    25.7 ±  6.5     -7.7   25.1     0.5   3563      100%   110s    100%   215s
+  ppo_stack_2min       50     3    21.4 ±  2.2     +1.8   21.4     0.0   3570      100%     0s    100%   190s
+  ppo_stack_5min       25     3    27.6 ±  2.7     +1.3   26.7     0.9   3543       93%    10s    100%   195s
+  ppo_stack_5min       50     3    20.0 ±  1.8     +1.1   20.0     0.0   3574       93%     0s    100%   185s
+  ppo_stack_fix        25     3    23.4 ±  3.0     +4.3   23.1     0.2   3561       80%     0s    100%   180s
+  ppo_stack_fix        50     3    15.9 ±  0.7     +1.0   15.9     0.0   3582      100%     0s    100%   165s
+  rppo                 25     4    27.9 ± 11.3     +7.4   24.2     3.7   3532       75%     0s    100%   190s
+  rppo                 50     4    16.5 ±  0.6     +0.6   16.5     0.0   3580      100%     0s    100%   178s
+  rppo                100     2    15.6 ±  1.4     +0.6   15.6     0.0   3582      100%     0s    100%   155s
+  rppo                150     2    15.9 ±  0.5     +0.3   15.9     0.0   3582      100%     0s    100%   160s
+  rppo               full     2    16.3 ±  0.4     -0.2   16.3     0.0   3584      100%     0s    100%   158s
+  ppo_mg15             25     5    25.0 ±  3.0     -9.1   25.0     0.1   3570      100%     0s    100%   230s
+  ppo_mg15             50     5    21.2 ±  0.6     +0.6   21.2     0.0   3576      100%     0s    100%   185s
+  ppo_stack_mg15       25     5    24.4 ±  2.0     +0.2   24.4     0.0   3570      100%     0s    100%   245s
+  ppo_stack_mg15       50     5    23.0 ±  1.0     +0.0   23.0     0.0   3574      100%     0s    100%   245s
+  rppo_mg15            25     5    30.9 ±  6.7     -7.0   30.0     1.0   3554      100%     0s     96%   282s
+  rppo_mg15            50     5    23.5 ±  1.4     -0.6   23.5     0.0   3572      100%     0s    100%   250s
+  ppo_mg15_plt         25     6    22.6 ±  0.7     -1.2   22.6     0.0   3577      100%     0s    100%   185s
+  ppo_mg15_plt         50     3    20.6 ±  0.3     -0.4   20.6     0.0   3578      100%     0s    100%   165s
+  ppo_stack_mg15_plt      25     6    25.7 ±  8.2     -2.3   25.2     0.5   3571      100%     0s    100%   190s
+  ppo_stack_mg15_plt      50     3    20.9 ±  0.7     +0.2   20.9     0.0   3577      100%     0s    100%   160s
+  ppo_stack_2min_mg15_plt      25     3    34.4 ± 10.5     +2.3   32.8     1.6   3533      100%     0s    100%   285s
+  ppo_stack_2min_mg15_plt      50     3    25.0 ±  1.3     -1.1   25.0     0.0   3572      100%     0s    100%   215s
+  rppo_mg15_plt        25     6    26.5 ±  3.2     -0.5   26.5     0.0   3570      100%     0s    100%   200s
+  rppo_mg15_plt        50     3    20.8 ±  0.9     +0.2   20.8     0.0   3578      100%     0s    100%   160s
+  ppo_mg15_drop        25     6    39.5 ± 32.3     +8.5   30.9     8.7   3519       87%     0s     97%   235s
+  ppo_stack_mg15_drop      25     6    28.2 ±  1.8     +1.1   28.1     0.0   3563      100%     0s     97%   265s
+  rppo_mg15_drop       25     6    42.9 ± 14.5     +1.4   37.3     5.6   3512       77%     0s     97%   310s
+  ppo_long            100     2    14.9 ±  0.2     +0.6   14.9     0.0   3584      100%     0s    100%   155s
+  ppo_long            150     2    15.7 ±  0.3     +1.3   15.7     0.0   3584      100%     0s    100%   155s
+  ppo_long           full     2    16.4 ±  0.3     +0.6   16.4     0.0   3582      100%     0s    100%   150s
+  rppo_long            25     2    21.1 ±  0.3     -2.9   21.1     0.0   3570      100%     0s    100%   190s
+  rppo_long            50     2    16.6 ±  0.5     +0.8   16.6     0.0   3576      100%     0s    100%   172s
+
+none_ns65  (control, no disruption)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    37.4 ±    -        -   37.4     0.0   3531        0%     -s      0%     -s
+  actuated             25     1    29.4 ±    -        -   29.4     0.0   3550        0%     -s      0%     -s
+  actuated             50     1    35.1 ±    -        -   35.1     0.0   3547        0%     -s      0%     -s
+  actuated            100     1    45.8 ±    -        -   45.8     0.0   3530        0%     -s      0%     -s
+  actuated            150     1    30.8 ±    -        -   30.8     0.0   3541        0%     -s      0%     -s
+  actuated           full     1    31.5 ±    -        -   31.5     0.0   3539        0%     -s      0%     -s
+  ppo                  25     4    31.1 ±  3.4        -   30.2     0.9   3515        0%     -s      0%     -s
+  ppo                  50     4    25.3 ±  4.2        -   25.1     0.2   3536        0%     -s      0%     -s
+  ppo                 100     2    17.8 ±  0.8        -   17.8     0.0   3558        0%     -s      0%     -s
+  ppo                 150     2    17.8 ±  0.4        -   17.8     0.0   3558        0%     -s      0%     -s
+  ppo                full     2    19.7 ±  0.7        -   19.7     0.0   3553        0%     -s      0%     -s
+  ppo_stack            25     5    21.3 ±  2.3        -   21.2     0.0   3555        0%     -s      0%     -s
+  ppo_stack            50     5    18.1 ±  0.5        -   18.1     0.0   3558        0%     -s      0%     -s
+  ppo_stack_2min       25     3    24.7 ±  2.1        -   24.7     0.0   3547        0%     -s      0%     -s
+  ppo_stack_2min       50     3    22.4 ±  2.4        -   22.4     0.0   3549        0%     -s      0%     -s
+  ppo_stack_5min       25     3    28.3 ±  4.0        -   28.0     0.4   3527        0%     -s      0%     -s
+  ppo_stack_5min       50     3    21.1 ±  1.2        -   21.1     0.0   3553        0%     -s      0%     -s
+  ppo_stack_fix        25     3    26.2 ±  4.3        -   26.0     0.2   3537        0%     -s      0%     -s
+  ppo_stack_fix        50     3    17.7 ±  1.4        -   17.7     0.0   3556        0%     -s      0%     -s
+  rppo                 25     4    22.3 ±  0.6        -   22.3     0.0   3552        0%     -s      0%     -s
+  rppo                 50     4    18.0 ±  0.4        -   18.0     0.0   3558        0%     -s      0%     -s
+  rppo                100     2    17.7 ±  1.0        -   17.7     0.0   3558        0%     -s      0%     -s
+  rppo                150     2    17.3 ±  0.5        -   17.3     0.0   3560        0%     -s      0%     -s
+  rppo               full     2    18.6 ±  0.1        -   18.6     0.0   3555        0%     -s      0%     -s
+  ppo_mg15             25     5    30.0 ± 12.2        -   28.4     1.6   3543        0%     -s      0%     -s
+  ppo_mg15             50     5    21.8 ±  0.3        -   21.8     0.0   3556        0%     -s      0%     -s
+  ppo_stack_mg15       25     5    24.6 ±  1.0        -   24.6     0.0   3555        0%     -s      0%     -s
+  ppo_stack_mg15       50     5    24.0 ±  1.1        -   24.0     0.0   3555        0%     -s      0%     -s
+  rppo_mg15            25     5    28.7 ±  3.4        -   28.6     0.1   3549        0%     -s      0%     -s
+  rppo_mg15            50     5    24.0 ±  1.1        -   24.0     0.0   3554        0%     -s      0%     -s
+  ppo_mg15_plt         25     6    26.2 ±  3.3        -   26.1     0.0   3551        0%     -s      0%     -s
+  ppo_mg15_plt         50     3    22.7 ±  1.3        -   22.7     0.0   3554        0%     -s      0%     -s
+  ppo_stack_mg15_plt      25     6    29.7 ± 15.7        -   28.5     1.2   3535        0%     -s      0%     -s
+  ppo_stack_mg15_plt      50     3    22.6 ±  0.4        -   22.6     0.0   3555        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      25     3    28.4 ±  1.6        -   28.4     0.0   3549        0%     -s      0%     -s
+  ppo_stack_2min_mg15_plt      50     3    26.7 ±  0.7        -   26.7     0.0   3551        0%     -s      0%     -s
+  rppo_mg15_plt        25     6    28.6 ±  4.9        -   28.6     0.0   3545        0%     -s      0%     -s
+  rppo_mg15_plt        50     3    23.0 ±  1.6        -   23.0     0.0   3551        0%     -s      0%     -s
+  ppo_mg15_drop        25     6    27.7 ±  3.7        -   27.6     0.2   3551        0%     -s      0%     -s
+  ppo_stack_mg15_drop      25     6    25.9 ±  1.7        -   25.9     0.0   3555        0%     -s      0%     -s
+  rppo_mg15_drop       25     6    29.8 ±  8.0        -   29.0     0.8   3545        0%     -s      0%     -s
+  ppo_long            100     2    16.5 ±  0.1        -   16.5     0.0   3561        0%     -s      0%     -s
+  ppo_long            150     2    16.9 ±  0.0        -   16.9     0.0   3560        0%     -s      0%     -s
+  ppo_long           full     2    18.6 ±  0.6        -   18.6     0.0   3556        0%     -s      0%     -s
+  rppo_long            25     2    24.0 ±  2.7        -   23.9     0.1   3548        0%     -s      0%     -s
+  rppo_long            50     2    17.5 ±  0.1        -   17.5     0.0   3557        0%     -s      0%     -s
+
+lane_closure  (control: none_ns65)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    85.9 ±    -    +48.5   49.0    36.9   3454       40%    65s      0%     -s
+  actuated             25     1    40.7 ±    -    +11.3   33.5     7.2   3550      100%   390s      0%     -s
+  actuated             50     1    54.6 ±    -    +19.5   41.3    13.4   3545      100%   135s      0%     -s
+  actuated            100     1    89.2 ±    -    +43.4   57.2    32.0   3489       60%   405s      0%     -s
+  actuated            150     1    53.2 ±    -    +22.4   36.8    16.4   3538      100%     0s      0%     -s
+  actuated           full     1    41.6 ±    -    +10.1   35.2     6.4   3538      100%     0s    100%   370s
+  ppo                  25     4    97.6 ± 22.5    +66.5   35.1    62.5   3381       75%   555s      5%   660s
+  ppo                  50     4    71.8 ±  9.1    +46.5   30.2    41.6   3449       95%    80s      0%     -s
+  ppo                 100     2    35.0 ±  4.2    +17.3   24.1    10.9   3558       90%   545s      0%     -s
+  ppo                 150     2    33.2 ±  1.7    +15.4   24.5     8.7   3554      100%  1420s      0%     -s
+  ppo                full     2    34.4 ±  1.3    +14.6   29.4     4.9   3553       80%  1332s     60%   438s
+  ppo_stack            25     5    70.1 ±  8.4    +48.9   30.4    39.7   3468       56%     0s      0%     -s
+  ppo_stack            50     5    53.3 ±  4.3    +35.2   26.7    26.6   3523       72%   145s      0%     -s
+  ppo_stack_2min       25     3    78.3 ±  8.1    +53.6   32.9    45.4   3444       67%     0s      0%     -s
+  ppo_stack_2min       50     3    65.3 ±  7.6    +42.8   29.2    36.0   3472       87%     0s      0%     -s
+  ppo_stack_5min       25     3    82.6 ± 12.0    +54.3   35.2    47.5   3437       87%   125s      0%     -s
+  ppo_stack_5min       50     3    61.0 ±  6.4    +40.0   28.7    32.4   3493       80%    88s      0%     -s
+  ppo_stack_fix        25     3    63.3 ± 17.1    +37.1   33.1    30.3   3493       67%   132s      0%     -s
+  ppo_stack_fix        50     3    47.0 ±  5.9    +29.3   25.7    21.3   3539       87%   210s      0%     -s
+  rppo                 25     4    69.0 ±  5.6    +46.7   29.9    39.1   3467       70%     0s      0%     -s
+  rppo                 50     4    51.9 ±  6.9    +33.9   26.1    25.8   3521       75%   405s      0%     -s
+  rppo                100     2    37.5 ±  4.4    +19.8   23.7    13.9   3559      100%   635s      0%     -s
+  rppo                150     2    34.5 ±  3.0    +17.2   23.2    11.3   3560      100%  1382s      0%     -s
+  rppo               full     2    36.2 ±  2.7    +17.6   24.1    12.0   3556      100%   602s      0%     -s
+  ppo_mg15             25     5    93.8 ± 26.9    +63.8   42.5    51.3   3445       32%     0s      4%   400s
+  ppo_mg15             50     5    51.4 ±  2.9    +29.6   29.4    22.0   3543       72%   568s      0%     -s
+  ppo_stack_mg15       25     5    68.9 ±  4.3    +44.3   34.6    34.3   3488       60%   270s      0%     -s
+  ppo_stack_mg15       50     5    61.9 ±  4.9    +37.9   33.3    28.5   3516       64%   205s      0%     -s
+  rppo_mg15            25     5    82.9 ± 12.3    +54.3   40.4    42.6   3463       52%     0s      0%     -s
+  rppo_mg15            50     5    63.9 ±  8.8    +39.9   33.5    30.3   3512       52%   500s      0%     -s
+  ppo_mg15_plt         25     6    78.4 ± 31.5    +52.2   38.4    40.0   3481       37%   280s      7%   555s
+  ppo_mg15_plt         50     3    44.3 ±  9.1    +21.6   29.9    14.4   3547       87%     0s      0%     -s
+  ppo_stack_mg15_plt      25     6    70.1 ± 22.3    +40.4   40.0    30.1   3496       47%     0s      3%   445s
+  ppo_stack_mg15_plt      50     3    50.6 ±  4.7    +28.0   30.4    20.1   3543       60%  1610s      0%     -s
+  ppo_stack_2min_mg15_plt      25     3    83.7 ± 12.4    +55.3   42.1    41.7   3471       40%   372s      0%     -s
+  ppo_stack_2min_mg15_plt      50     3    69.8 ±  6.9    +43.0   36.7    33.1   3488       73%     0s      0%     -s
+  rppo_mg15_plt        25     6    72.5 ± 11.0    +43.9   39.6    32.8   3497       53%   192s      0%     -s
+  rppo_mg15_plt        50     3    46.2 ± 10.5    +23.2   29.9    16.3   3546       73%   555s      0%     -s
+  ppo_mg15_drop        25     6    77.5 ±  5.3    +49.7   37.7    39.8   3477       47%     0s      0%     -s
+  ppo_stack_mg15_drop      25     6    74.6 ±  5.0    +48.7   36.4    38.2   3477       40%     0s      0%     -s
+  rppo_mg15_drop       25     6    78.8 ± 18.0    +49.0   38.9    39.9   3470       50%    95s      0%     -s
+  ppo_long            100     2    31.4 ±  0.7    +14.9   21.9     9.5   3559      100%  1305s      0%     -s
+  ppo_long            150     2    31.2 ±  2.1    +14.3   22.2     9.0   3559       90%  1280s      0%     -s
+  ppo_long           full     2    30.5 ±  0.2    +11.9   25.3     5.3   3555      100%  1328s     60%   502s
+  rppo_long            25     2    75.9 ±  7.4    +51.9   32.0    43.8   3450       70%     0s      0%     -s
+  rppo_long            50     2    51.0 ±  1.1    +33.6   26.3    24.8   3529       60%     0s      0%     -s
+
+sensor_failure  (control: none_ns65)
+  controller      sensing seeds        backlog  vs ctrl  queue pending served recovered median reacted median
+  fixed_time            -     1    37.4 ±    -     +0.0   37.4     0.0   3531      100%     0s      0%     -s
+  actuated             25     1    28.6 ±    -     -0.7   28.6     0.0   3548      100%     0s     60%   265s
+  actuated             50     1    34.5 ±    -     -0.6   34.5     0.0   3540      100%     0s     60%   215s
+  actuated            100     1    45.3 ±    -     -0.5   45.3     0.0   3533      100%    75s      0%     -s
+  actuated            150     1    33.0 ±    -     +2.2   32.6     0.4   3541      100%     0s      0%     -s
+  actuated           full     1    32.9 ±    -     +1.5   32.8     0.1   3542      100%     0s      0%     -s
+  ppo                  25     4    57.5 ±  7.8    +26.4   39.2    18.3   3452       40%   932s     15%   255s
+  ppo                  50     4    31.6 ±  9.8     +6.3   29.3     2.4   3521       80%     0s      0%     -s
+  ppo                 100     2    20.1 ±  1.2     +2.4   20.1     0.1   3558      100%     0s      0%     -s
+  ppo                 150     2    21.2 ±  0.0     +3.4   21.0     0.2   3556      100%     0s      0%     -s
+  ppo                full     2    22.4 ±  0.9     +2.7   22.3     0.1   3552      100%     0s      0%     -s
+  ppo_stack            25     5    36.4 ± 10.4    +15.2   32.0     4.4   3538       64%  1335s      0%     -s
+  ppo_stack            50     5    23.0 ±  2.4     +4.9   22.7     0.2   3559       88%   488s      0%     -s
+  ppo_stack_2min       25     3    43.0 ± 15.1    +18.3   34.9     8.1   3518       47%     0s      0%     -s
+  ppo_stack_2min       50     3    41.0 ± 25.2    +18.5   32.0     9.0   3528       60%     0s     13%   312s
+  ppo_stack_5min       25     3    64.5 ± 28.8    +36.2   40.4    24.2   3464       47%  1220s     13%   588s
+  ppo_stack_5min       50     3    26.6 ±  2.4     +5.5   25.9     0.7   3549       80%   938s      0%     -s
+  ppo_stack_fix        25     3    40.7 ± 17.8    +14.5   33.9     6.8   3514       53%     0s      0%     -s
+  ppo_stack_fix        50     3    20.9 ±  1.1     +3.1   20.8     0.1   3559       93%     0s      0%     -s
+  rppo                 25     4    34.3 ±  7.8    +12.0   31.1     3.2   3540       65%     0s      0%     -s
+  rppo                 50     4    22.2 ±  1.0     +4.2   21.9     0.3   3558       85%     0s      0%     -s
+  rppo                100     2    20.3 ±  1.0     +2.6   20.2     0.1   3558      100%   182s      0%     -s
+  rppo                150     2    19.8 ±  0.6     +2.5   19.8     0.0   3560      100%     0s      0%     -s
+  rppo               full     2    21.0 ±  1.1     +2.4   20.8     0.2   3555      100%     0s      0%     -s
+  ppo_mg15             25     5    68.6 ± 45.5    +38.6   43.4    25.2   3499       48%  1070s     32%   275s
+  ppo_mg15             50     5    25.6 ±  1.0     +3.8   25.4     0.1   3556      100%     0s      0%     -s
+  ppo_stack_mg15       25     5    30.8 ±  4.5     +6.2   30.1     0.8   3551       92%     0s      0%     -s
+  ppo_stack_mg15       50     5    28.6 ±  2.3     +4.5   28.1     0.5   3551      100%     0s      0%     -s
+  rppo_mg15            25     5    52.1 ± 18.3    +23.5   42.5     9.6   3521       52%     0s     16%   200s
+  rppo_mg15            50     5    29.4 ±  3.2     +5.4   28.8     0.6   3553       92%     0s      0%     -s
+  ppo_mg15_plt         25     6    94.7 ± 68.0    +68.5   50.6    44.1   3475       40%  1472s     63%   210s
+  ppo_mg15_plt         50     3    26.0 ±  1.8     +3.3   26.0     0.0   3554      100%   725s     13%   472s
+  ppo_stack_mg15_plt      25     6    52.3 ± 21.0    +22.7   42.3    10.0   3526       70%  1270s     63%   280s
+  ppo_stack_mg15_plt      50     3    25.2 ±  1.4     +2.6   25.1     0.1   3553      100%   170s      0%     -s
+  ppo_stack_2min_mg15_plt      25     3    57.4 ± 27.1    +28.9   45.0    12.4   3514       67%  1040s     60%   350s
+  ppo_stack_2min_mg15_plt      50     3    31.1 ±  2.3     +4.4   30.8     0.4   3548       93%    42s      0%     -s
+  rppo_mg15_plt        25     6    56.2 ± 34.8    +27.6   43.6    12.6   3538       70%   430s     60%   228s
+  rppo_mg15_plt        50     3    25.5 ±  1.5     +2.5   25.4     0.1   3552      100%   175s      0%     -s
+  ppo_mg15_drop        25     6    35.0 ±  5.8     +7.2   33.8     1.1   3547       77%     0s     13%   308s
+  ppo_stack_mg15_drop      25     6    30.2 ±  3.2     +4.3   29.6     0.7   3549       90%     0s      0%     -s
+  rppo_mg15_drop       25     6    55.7 ± 28.0    +26.0   40.3    15.4   3509       73%     0s     23%   290s
+  ppo_long            100     2    19.1 ±  0.8     +2.7   19.1     0.1   3558      100%     0s      0%     -s
+  ppo_long            150     2    19.5 ±  0.3     +2.6   19.4     0.1   3559      100%     0s      0%     -s
+  ppo_long           full     2    22.0 ±  0.2     +3.4   21.9     0.1   3556      100%   412s      0%     -s
+  rppo_long            25     2    31.4 ±  4.3     +7.4   30.4     1.0   3546       90%     0s      0%     -s
+  rppo_long            50     2    20.4 ±  0.1     +3.0   20.4     0.0   3558      100%   465s      0%     -s
+
+backlog = queue (stopped cars) + pending (cars waiting to enter). vs ctrl = extra backlog compared with the
+same controller and traffic without the disruption. ± = sample std over training seeds (- = one seed).
+recovered / reacted = share of test episodes where it happened; median = over those only. Recovery time
+looks at the queue only. Reaction times include a variable detection lag (envs/metrics.py).
+
+saved /home/comet/traffic-rl/runs/sweep/sweep.png
+65 controllers, cases none_ns50, surge, 5 episodes each, 24 at a time
+  done fixed_time
+  done actuated_50
+  done actuated_25
+  done ppo_mg15_25_s2
+  done ppo_mg15_50_s2
+  done ppo_mg15_50_s7
+  done ppo_mg15_50_s0
+  done ppo_mg15_25_s0
+  done ppo_mg15_25_s8
+  done ppo_mg15_50_s8
+  done ppo_mg15_25_s7
+  done ppo_mg15_50_s1
+  done ppo_mg15_25_s1
+  done ppo_stack_25_s1
+  done ppo_stack_25_s2
+  done ppo_stack_25_s0
+  done ppo_50_s8
+  done ppo_25_s6
+  done ppo_25_s5
+  done ppo_50_s5
+  done ppo_25_s8
+  done ppo_50_s7
+  done ppo_25_s7
+  done ppo_50_s6
+  done ppo_stack_25_s7
+  done ppo_stack_25_s8
+  done ppo_stack_50_s0
+  done ppo_stack_fix_25_s1
+  done ppo_stack_50_s2
+  done ppo_stack_50_s1
+  done ppo_stack_fix_25_s0
+  done ppo_stack_fix_50_s0
+  done ppo_stack_mg15_25_s1
+  done ppo_stack_50_s7
+  done ppo_stack_fix_50_s1
+  done ppo_stack_mg15_25_s7
+  done ppo_stack_mg15_25_s0
+  done ppo_stack_fix_50_s2
+  done ppo_stack_mg15_25_s2
+  done ppo_stack_fix_25_s2
+  done ppo_stack_50_s8
+  done ppo_stack_mg15_50_s0
+  done ppo_stack_mg15_25_s8
+  done ppo_stack_mg15_50_s8
+  done ppo_stack_mg15_50_s2
+  done ppo_stack_mg15_50_s1
+  done ppo_stack_mg15_50_s7
+  done rppo_25_s5
+  done rppo_mg15_25_s0
+  done rppo_25_s6
+  done rppo_mg15_25_s1
+  done rppo_mg15_25_s8
+  done rppo_50_s6
+  done rppo_mg15_25_s7
+  done rppo_50_s7
+  done rppo_mg15_50_s7
+  done rppo_mg15_50_s1
+  done rppo_50_s5
+  done rppo_mg15_25_s2
+  done rppo_mg15_50_s0
+  done rppo_25_s8
+  done rppo_mg15_50_s2
+  done rppo_mg15_50_s8
+  done rppo_50_s8
+  done rppo_25_s7
+
+none_ns50
+  controller      sensing seeds     yellow %    switches/h  mean green s   backlog
+  fixed_time            -     1  13.0         156.0                 20.1      27.8
+  actuated             25     1  10.1         121.4                 26.8      32.5
+  actuated             50     1   8.2          98.4                 33.6      37.9
+  ppo                  25     4  29.8 ±  0.1  357.6 ±  1.4           7.1      31.6
+  ppo                  50     4  29.0 ±  1.3  348.2 ± 16.0           7.4      28.9
+  ppo_stack            25     5  24.7 ±  1.3  296.6 ± 15.1           9.2      20.0
+  ppo_stack            50     5  23.9 ±  0.7  286.3 ±  8.2           9.6      18.8
+  ppo_stack_fix        25     3  26.1 ±  1.4  312.6 ± 16.8           8.5      29.6
+  ppo_stack_fix        50     3  24.1 ±  1.3  289.7 ± 16.0           9.5      18.7
+  rppo                 25     4  26.5 ±  0.9  317.5 ± 11.3           8.3      22.7
+  rppo                 50     4  23.7 ±  0.2  284.7 ±  2.8           9.6      18.6
+  ppo_mg15             25     5  14.9 ±  0.0  179.0 ±  0.0          17.1      22.4
+  ppo_mg15             50     5  14.9 ±  0.0  178.6 ±  0.3          17.2      21.4
+  ppo_stack_mg15       25     5  14.9 ±  0.1  178.4 ±  0.9          17.2      21.9
+  ppo_stack_mg15       50     5  14.8 ±  0.1  177.8 ±  0.9          17.2      21.8
+  rppo_mg15            25     5  14.8 ±  0.1  178.1 ±  0.8          17.2      22.3
+  rppo_mg15            50     5  14.8 ±  0.1  177.8 ±  0.9          17.2      22.3
+
+surge
+  controller      sensing seeds     yellow %    switches/h  mean green s   backlog
+  fixed_time            -     1  13.0         156.0                 20.1      62.2
+  actuated             25     1   8.5         101.6                 32.6      92.3
+  actuated             50     1   7.4          88.6                 37.7      91.5
+  ppo                  25     4  29.8 ±  0.1  357.4 ±  1.7           7.1     220.2
+  ppo                  50     4  29.4 ±  0.8  352.7 ±  9.7           7.2     232.8
+  ppo_stack            25     5  23.8 ±  1.4  285.6 ± 17.0           9.6     143.7
+  ppo_stack            50     5  22.6 ±  0.5  271.1 ±  6.5          10.3     139.1
+  ppo_stack_fix        25     3  25.3 ±  1.6  303.6 ± 18.8           8.9     155.1
+  ppo_stack_fix        50     3  23.1 ±  1.2  277.5 ± 13.9          10.0     114.7
+  rppo                 25     4  26.0 ±  1.0  312.2 ± 12.4           8.5     166.9
+  rppo                 50     4  22.6 ±  0.4  271.0 ±  5.3          10.3     123.1
+  ppo_mg15             25     5  14.9 ±  0.0  179.0 ±  0.0          17.1      82.8
+  ppo_mg15             50     5  14.8 ±  0.1  178.1 ±  1.6          17.2      62.0
+  ppo_stack_mg15       25     5  14.9 ±  0.1  178.5 ±  0.6          17.2      68.1
+  ppo_stack_mg15       50     5  14.8 ±  0.1  177.9 ±  0.9          17.2      64.6
+  rppo_mg15            25     5  14.8 ±  0.1  177.6 ±  1.0          17.3      71.9
+  rppo_mg15            50     5  14.8 ±  0.1  177.8 ±  1.2          17.2      70.2
+
+saved /home/comet/traffic-rl/runs/sweep/switching.csv
+38 agents, 0 to test, 24 at a time
+
+none_ns50: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     20.0 ±  1.1       41.2 ± 14.1            +14.1   s0:  +9.9  s1: +13.3  s2: +48.2  s7: +20.4  s8: +14.1
+  ppo_stack_mg15          25     5     21.9 ±  0.5       34.1 ± 20.7             +2.1   s0:  +0.5  s1:  +3.5  s2:  +2.1  s7:  +0.8  s8: +54.4
+  rppo                    25     4     22.7 ±  1.5       55.2 ± 11.6            +29.5   s5: +50.9  s6: +25.0  s7: +34.1  s8: +20.1
+  rppo_mg15               25     5     22.3 ±  0.2       35.0 ± 20.9             +2.6   s0: +54.3  s1:  +1.3  s2:  +2.6  s7:  +4.9  s8:  +0.5
+  ppo_stack               50     5     18.8 ±  0.5       39.4 ±  6.7            +18.2   s0: +15.0  s1: +19.1  s2: +17.5  s7: +33.4  s8: +18.2
+  ppo_stack_mg15          50     5     21.8 ±  0.2       22.1 ±  1.0             +0.2   s0:  +0.2  s1:  +0.4  s2:  +2.1  s7:  -0.8  s8:  -0.0
+  rppo                    50     4     18.6 ±  0.4       40.9 ±  3.8            +21.7   s5: +28.2  s6: +23.3  s7: +20.1  s8: +17.6
+  rppo_mg15               50     5     22.3 ±  0.5       21.9 ±  0.4             -0.1   s0:  -1.3  s1:  +0.1  s2:  -0.9  s7:  +0.5  s8:  -0.1
+
+surge: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5    143.7 ± 31.9      212.5 ± 57.9            +58.9   s0: -37.4  s1: +58.9  s2:+168.3  s7: +49.2  s8:+105.1
+  ppo_stack_mg15          25     5     68.1 ± 15.0       98.3 ± 24.6            +14.2   s0:  -2.1  s1: +45.6  s2: +14.2  s7: +14.0  s8: +79.0
+  rppo                    25     4    166.9 ± 17.2      190.7 ± 16.0            +30.0   s5: +48.0  s6: +30.9  s7: +29.1  s8: -12.5
+  rppo_mg15               25     5     71.9 ± 17.0      140.7 ± 76.6            +51.1   s0: +81.3  s1: +24.1  s2:+179.3  s7: +51.1  s8:  +8.2
+  ppo_stack               50     5    139.1 ± 21.4      293.1 ± 13.5           +157.5   s0:+147.0  s1:+133.3  s2:+165.5  s7:+167.2  s8:+157.5
+  ppo_stack_mg15          50     5     64.6 ±  6.5       63.7 ±  6.7             +1.8   s0:  +2.6  s1:  +5.5  s2:  +1.8  s7: -15.6  s8:  +0.9
+  rppo                    50     4    123.1 ±  4.6      186.4 ± 12.8            +64.3   s5: +71.8  s6: +56.8  s7: +49.9  s8: +74.8
+  rppo_mg15               50     5     70.2 ± 13.3       71.7 ±  8.7             -3.1   s0: -12.9  s1: +24.8  s2:  -3.1  s7: +19.0  s8: -20.4
+
+none_ns65: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     21.3 ±  2.0       83.9 ± 50.2            +45.5   s0:  +8.7  s1: +62.0  s2:+158.3  s7: +45.5  s8: +38.5
+  ppo_stack_mg15          25     5     24.6 ±  0.9       30.5 ± 12.8             -0.9   s0:  +1.6  s1:  -2.6  s2:  -1.2  s7:  -0.9  s8: +32.7
+  rppo                    25     4     22.3 ±  0.5       58.5 ± 11.5            +37.1   s5: +36.7  s6: +19.3  s7: +51.2  s8: +37.5
+  rppo_mg15               25     5     28.7 ±  3.0       44.1 ± 20.2             +9.7   s0: +40.3  s1:  -8.6  s2:  +9.7  s7: +39.6  s8:  -3.5
+  ppo_stack               50     5     18.1 ±  0.5       64.9 ± 50.0            +25.2   s0: +14.5  s1: +20.8  s2: +26.5  s7:+146.9  s8: +25.2
+  ppo_stack_mg15          50     5     24.0 ±  1.0       23.4 ±  1.5             -0.4   s0:  +0.4  s1:  -1.3  s2:  -0.4  s7:  -2.7  s8:  +0.9
+  rppo                    50     4     18.0 ±  0.3       35.2 ±  4.0            +15.5   s5: +15.9  s6: +24.3  s7: +15.0  s8: +13.8
+  rppo_mg15               50     5     24.0 ±  1.0       24.7 ±  4.0             -0.8   s0:  -2.6  s1:  +9.1  s2:  +0.3  s7:  -0.8  s8:  -2.4
+
+lane_closure: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     70.1 ±  7.5      154.2 ± 52.0            +86.3   s0:  +2.5  s1: +92.5  s2:+178.3  s7: +86.3  s8: +60.9
+  ppo_stack_mg15          25     5     68.9 ±  3.9       70.4 ± 18.1             -4.4   s0:  +2.9  s1: -22.8  s2:  -6.1  s7:  -4.4  s8: +37.7
+  rppo                    25     4     69.0 ±  4.8      119.2 ± 22.0            +52.8   s5: +40.4  s6: +24.4  s7: +65.2  s8: +70.7
+  rppo_mg15               25     5     82.9 ± 11.0       80.8 ± 23.2             +8.4   s0: +12.3  s1: -37.5  s2:  +8.4  s7: +28.6  s8: -22.5
+  ppo_stack               50     5     53.3 ±  3.9      129.2 ± 51.4            +61.5   s0: +28.6  s1: +52.5  s2: +61.5  s7:+172.9  s8: +63.8
+  ppo_stack_mg15          50     5     61.9 ±  4.4       58.5 ±  7.4             +3.0   s0:  +3.9  s1: -11.9  s2:  +3.0  s7: -15.0  s8:  +3.3
+  rppo                    50     4     51.9 ±  5.9       79.8 ±  2.9            +30.0   s5: +26.8  s6: +33.2  s7: +34.9  s8: +16.7
+  rppo_mg15               50     5     63.9 ±  7.8       59.4 ± 15.8            -13.4   s0: -23.0  s1: +32.3  s2:  +0.4  s7: -13.4  s8: -18.9
+
+sensor_failure: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     36.4 ±  9.3      121.2 ± 49.7            +81.6   s0: +10.8  s1: +91.5  s2:+174.3  s7: +81.6  s8: +65.5
+  ppo_stack_mg15          25     5     30.8 ±  4.1       65.4 ± 46.3             +4.8   s0:  +4.8  s1:  -2.0  s2:+104.5  s7:  +1.9  s8: +63.8
+  rppo                    25     4     34.3 ±  6.7       82.1 ± 21.8            +53.1   s5: +63.9  s6: +21.1  s7: +51.6  s8: +54.6
+  rppo_mg15               25     5     52.1 ± 16.4       65.0 ± 37.1            -14.8   s0: -22.2  s1: -14.8  s2: +62.3  s7: +55.4  s8: -16.1
+  ppo_stack               50     5     23.0 ±  2.1       94.0 ± 50.5            +53.5   s0: +16.3  s1: +53.5  s2: +78.5  s7:+160.1  s8: +46.7
+  ppo_stack_mg15          50     5     28.6 ±  2.0       27.2 ±  3.3             -0.9   s0:  +0.2  s1:  -3.5  s2:  -0.9  s7:  -6.9  s8:  +4.3
+  rppo                    50     4     22.2 ±  0.8       52.3 ± 17.2            +28.6   s5: +38.3  s6: +54.4  s7: +18.8  s8:  +9.1
+  rppo_mg15               50     5     29.4 ±  2.9       28.7 ±  7.0             -2.2   s0:  -6.7  s1: +12.9  s2:  +0.5  s7:  -2.2  s8:  -8.2
+
+change = memory removed - normal (positive: more cars waiting without memory, i.e. the agent uses its memory)
+saved /home/comet/traffic-rl/runs/sweep/memory_test.csv

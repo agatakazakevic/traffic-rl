@@ -1,0 +1,173 @@
+65 controllers, cases none_ns50, surge, 5 episodes each, 24 at a time
+  done fixed_time
+Using libsumo as traci as requested by environment variable.
+  done actuated_50
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done actuated_25
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_25_s2
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_50_s2
+  done ppo_mg15_50_s7
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_50_s0
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_25_s0
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_25_s8
+  done ppo_mg15_50_s8
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_25_s7
+  done ppo_mg15_50_s1
+Using libsumo as traci as requested by environment variable.
+  done ppo_mg15_25_s1
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_25_s1
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_25_s2
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_25_s0
+  done ppo_50_s8
+Using libsumo as traci as requested by environment variable.
+  done ppo_25_s6
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_25_s5
+  done ppo_50_s5
+  done ppo_25_s8
+Using libsumo as traci as requested by environment variable.
+  done ppo_50_s7
+Using libsumo as traci as requested by environment variable.
+  done ppo_25_s7
+  done ppo_50_s6
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_25_s7
+  done ppo_stack_25_s8
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_50_s0
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_fix_25_s1
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_50_s2
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_50_s1
+  done ppo_stack_fix_25_s0
+  done ppo_stack_fix_50_s0
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_mg15_25_s1
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_50_s7
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_fix_50_s1
+  done ppo_stack_mg15_25_s7
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_mg15_25_s0
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_fix_50_s2
+  done ppo_stack_mg15_25_s2
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_fix_25_s2
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_50_s8
+  done ppo_stack_mg15_50_s0
+  done ppo_stack_mg15_25_s8
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_mg15_50_s8
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_mg15_50_s2
+  done ppo_stack_mg15_50_s1
+Using libsumo as traci as requested by environment variable.
+  done ppo_stack_mg15_50_s7
+Using libsumo as traci as requested by environment variable.
+  done rppo_25_s5
+Using libsumo as traci as requested by environment variable.
+  done rppo_mg15_25_s0
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done rppo_25_s6
+  done rppo_mg15_25_s1
+Using libsumo as traci as requested by environment variable.
+  done rppo_mg15_25_s8
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done rppo_50_s6
+  done rppo_mg15_25_s7
+Using libsumo as traci as requested by environment variable.
+  done rppo_50_s7
+  done rppo_mg15_50_s7
+  done rppo_mg15_50_s1
+Using libsumo as traci as requested by environment variable.
+  done rppo_50_s5
+Using libsumo as traci as requested by environment variable.
+  done rppo_mg15_25_s2
+Using libsumo as traci as requested by environment variable.
+  done rppo_mg15_50_s0
+Using libsumo as traci as requested by environment variable.
+Using libsumo as traci as requested by environment variable.
+  done rppo_25_s8
+  done rppo_mg15_50_s2
+Using libsumo as traci as requested by environment variable.
+  done rppo_mg15_50_s8
+Using libsumo as traci as requested by environment variable.
+  done rppo_50_s8
+  done rppo_25_s7
+
+none_ns50
+  controller      sensing seeds     yellow %    switches/h  mean green s   backlog
+  fixed_time            -     1  13.0         156.0                 20.1      27.8
+  actuated             25     1  10.1         121.4                 26.8      32.5
+  actuated             50     1   8.2          98.4                 33.6      37.9
+  ppo                  25     4  29.8 ±  0.1  357.6 ±  1.4           7.1      31.6
+  ppo                  50     4  29.0 ±  1.3  348.2 ± 16.0           7.4      28.9
+  ppo_stack            25     5  24.7 ±  1.3  296.6 ± 15.1           9.2      20.0
+  ppo_stack            50     5  23.9 ±  0.7  286.3 ±  8.2           9.6      18.8
+  ppo_stack_fix        25     3  26.1 ±  1.4  312.6 ± 16.8           8.5      29.6
+  ppo_stack_fix        50     3  24.1 ±  1.3  289.7 ± 16.0           9.5      18.7
+  rppo                 25     4  26.5 ±  0.9  317.5 ± 11.3           8.3      22.7
+  rppo                 50     4  23.7 ±  0.2  284.7 ±  2.8           9.6      18.6
+  ppo_mg15             25     5  14.9 ±  0.0  179.0 ±  0.0          17.1      22.4
+  ppo_mg15             50     5  14.9 ±  0.0  178.6 ±  0.3          17.2      21.4
+  ppo_stack_mg15       25     5  14.9 ±  0.1  178.4 ±  0.9          17.2      21.9
+  ppo_stack_mg15       50     5  14.8 ±  0.1  177.8 ±  0.9          17.2      21.8
+  rppo_mg15            25     5  14.8 ±  0.1  178.1 ±  0.8          17.2      22.3
+  rppo_mg15            50     5  14.8 ±  0.1  177.8 ±  0.9          17.2      22.3
+
+surge
+  controller      sensing seeds     yellow %    switches/h  mean green s   backlog
+  fixed_time            -     1  13.0         156.0                 20.1      62.2
+  actuated             25     1   8.5         101.6                 32.6      92.3
+  actuated             50     1   7.4          88.6                 37.7      91.5
+  ppo                  25     4  29.8 ±  0.1  357.4 ±  1.7           7.1     220.2
+  ppo                  50     4  29.4 ±  0.8  352.7 ±  9.7           7.2     232.8
+  ppo_stack            25     5  23.8 ±  1.4  285.6 ± 17.0           9.6     143.7
+  ppo_stack            50     5  22.6 ±  0.5  271.1 ±  6.5          10.3     139.1
+  ppo_stack_fix        25     3  25.3 ±  1.6  303.6 ± 18.8           8.9     155.1
+  ppo_stack_fix        50     3  23.1 ±  1.2  277.5 ± 13.9          10.0     114.7
+  rppo                 25     4  26.0 ±  1.0  312.2 ± 12.4           8.5     166.9
+  rppo                 50     4  22.6 ±  0.4  271.0 ±  5.3          10.3     123.1
+  ppo_mg15             25     5  14.9 ±  0.0  179.0 ±  0.0          17.1      82.8
+  ppo_mg15             50     5  14.8 ±  0.1  178.1 ±  1.6          17.2      62.0
+  ppo_stack_mg15       25     5  14.9 ±  0.1  178.5 ±  0.6          17.2      68.1
+  ppo_stack_mg15       50     5  14.8 ±  0.1  177.9 ±  0.9          17.2      64.6
+  rppo_mg15            25     5  14.8 ±  0.1  177.6 ±  1.0          17.3      71.9
+  rppo_mg15            50     5  14.8 ±  0.1  177.8 ±  1.2          17.2      70.2
+
+saved /home/comet/traffic-rl/runs/sweep/switching.csv

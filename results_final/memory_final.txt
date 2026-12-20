@@ -1,0 +1,59 @@
+38 agents, 0 to test, 24 at a time
+
+none_ns50: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     20.0 ±  1.1       41.2 ± 14.1            +14.1   s0:  +9.9  s1: +13.3  s2: +48.2  s7: +20.4  s8: +14.1
+  ppo_stack_mg15          25     5     21.9 ±  0.5       34.1 ± 20.7             +2.1   s0:  +0.5  s1:  +3.5  s2:  +2.1  s7:  +0.8  s8: +54.4
+  rppo                    25     4     22.7 ±  1.5       55.2 ± 11.6            +29.5   s5: +50.9  s6: +25.0  s7: +34.1  s8: +20.1
+  rppo_mg15               25     5     22.3 ±  0.2       35.0 ± 20.9             +2.6   s0: +54.3  s1:  +1.3  s2:  +2.6  s7:  +4.9  s8:  +0.5
+  ppo_stack               50     5     18.8 ±  0.5       39.4 ±  6.7            +18.2   s0: +15.0  s1: +19.1  s2: +17.5  s7: +33.4  s8: +18.2
+  ppo_stack_mg15          50     5     21.8 ±  0.2       22.1 ±  1.0             +0.2   s0:  +0.2  s1:  +0.4  s2:  +2.1  s7:  -0.8  s8:  -0.0
+  rppo                    50     4     18.6 ±  0.4       40.9 ±  3.8            +21.7   s5: +28.2  s6: +23.3  s7: +20.1  s8: +17.6
+  rppo_mg15               50     5     22.3 ±  0.5       21.9 ±  0.4             -0.1   s0:  -1.3  s1:  +0.1  s2:  -0.9  s7:  +0.5  s8:  -0.1
+
+surge: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5    143.7 ± 31.9      212.5 ± 57.9            +58.9   s0: -37.4  s1: +58.9  s2:+168.3  s7: +49.2  s8:+105.1
+  ppo_stack_mg15          25     5     68.1 ± 15.0       98.3 ± 24.6            +14.2   s0:  -2.1  s1: +45.6  s2: +14.2  s7: +14.0  s8: +79.0
+  rppo                    25     4    166.9 ± 17.2      190.7 ± 16.0            +30.0   s5: +48.0  s6: +30.9  s7: +29.1  s8: -12.5
+  rppo_mg15               25     5     71.9 ± 17.0      140.7 ± 76.6            +51.1   s0: +81.3  s1: +24.1  s2:+179.3  s7: +51.1  s8:  +8.2
+  ppo_stack               50     5    139.1 ± 21.4      293.1 ± 13.5           +157.5   s0:+147.0  s1:+133.3  s2:+165.5  s7:+167.2  s8:+157.5
+  ppo_stack_mg15          50     5     64.6 ±  6.5       63.7 ±  6.7             +1.8   s0:  +2.6  s1:  +5.5  s2:  +1.8  s7: -15.6  s8:  +0.9
+  rppo                    50     4    123.1 ±  4.6      186.4 ± 12.8            +64.3   s5: +71.8  s6: +56.8  s7: +49.9  s8: +74.8
+  rppo_mg15               50     5     70.2 ± 13.3       71.7 ±  8.7             -3.1   s0: -12.9  s1: +24.8  s2:  -3.1  s7: +19.0  s8: -20.4
+
+none_ns65: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     21.3 ±  2.0       83.9 ± 50.2            +45.5   s0:  +8.7  s1: +62.0  s2:+158.3  s7: +45.5  s8: +38.5
+  ppo_stack_mg15          25     5     24.6 ±  0.9       30.5 ± 12.8             -0.9   s0:  +1.6  s1:  -2.6  s2:  -1.2  s7:  -0.9  s8: +32.7
+  rppo                    25     4     22.3 ±  0.5       58.5 ± 11.5            +37.1   s5: +36.7  s6: +19.3  s7: +51.2  s8: +37.5
+  rppo_mg15               25     5     28.7 ±  3.0       44.1 ± 20.2             +9.7   s0: +40.3  s1:  -8.6  s2:  +9.7  s7: +39.6  s8:  -3.5
+  ppo_stack               50     5     18.1 ±  0.5       64.9 ± 50.0            +25.2   s0: +14.5  s1: +20.8  s2: +26.5  s7:+146.9  s8: +25.2
+  ppo_stack_mg15          50     5     24.0 ±  1.0       23.4 ±  1.5             -0.4   s0:  +0.4  s1:  -1.3  s2:  -0.4  s7:  -2.7  s8:  +0.9
+  rppo                    50     4     18.0 ±  0.3       35.2 ±  4.0            +15.5   s5: +15.9  s6: +24.3  s7: +15.0  s8: +13.8
+  rppo_mg15               50     5     24.0 ±  1.0       24.7 ±  4.0             -0.8   s0:  -2.6  s1:  +9.1  s2:  +0.3  s7:  -0.8  s8:  -2.4
+
+lane_closure: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     70.1 ±  7.5      154.2 ± 52.0            +86.3   s0:  +2.5  s1: +92.5  s2:+178.3  s7: +86.3  s8: +60.9
+  ppo_stack_mg15          25     5     68.9 ±  3.9       70.4 ± 18.1             -4.4   s0:  +2.9  s1: -22.8  s2:  -6.1  s7:  -4.4  s8: +37.7
+  rppo                    25     4     69.0 ±  4.8      119.2 ± 22.0            +52.8   s5: +40.4  s6: +24.4  s7: +65.2  s8: +70.7
+  rppo_mg15               25     5     82.9 ± 11.0       80.8 ± 23.2             +8.4   s0: +12.3  s1: -37.5  s2:  +8.4  s7: +28.6  s8: -22.5
+  ppo_stack               50     5     53.3 ±  3.9      129.2 ± 51.4            +61.5   s0: +28.6  s1: +52.5  s2: +61.5  s7:+172.9  s8: +63.8
+  ppo_stack_mg15          50     5     61.9 ±  4.4       58.5 ±  7.4             +3.0   s0:  +3.9  s1: -11.9  s2:  +3.0  s7: -15.0  s8:  +3.3
+  rppo                    50     4     51.9 ±  5.9       79.8 ±  2.9            +30.0   s5: +26.8  s6: +33.2  s7: +34.9  s8: +16.7
+  rppo_mg15               50     5     63.9 ±  7.8       59.4 ± 15.8            -13.4   s0: -23.0  s1: +32.3  s2:  +0.4  s7: -13.4  s8: -18.9
+
+sensor_failure: mean backlog with the memory as trained, and with the memory removed at test time
+  agent              sensing seeds          normal    memory removed  change (median)   change per training seed
+  ppo_stack               25     5     36.4 ±  9.3      121.2 ± 49.7            +81.6   s0: +10.8  s1: +91.5  s2:+174.3  s7: +81.6  s8: +65.5
+  ppo_stack_mg15          25     5     30.8 ±  4.1       65.4 ± 46.3             +4.8   s0:  +4.8  s1:  -2.0  s2:+104.5  s7:  +1.9  s8: +63.8
+  rppo                    25     4     34.3 ±  6.7       82.1 ± 21.8            +53.1   s5: +63.9  s6: +21.1  s7: +51.6  s8: +54.6
+  rppo_mg15               25     5     52.1 ± 16.4       65.0 ± 37.1            -14.8   s0: -22.2  s1: -14.8  s2: +62.3  s7: +55.4  s8: -16.1
+  ppo_stack               50     5     23.0 ±  2.1       94.0 ± 50.5            +53.5   s0: +16.3  s1: +53.5  s2: +78.5  s7:+160.1  s8: +46.7
+  ppo_stack_mg15          50     5     28.6 ±  2.0       27.2 ±  3.3             -0.9   s0:  +0.2  s1:  -3.5  s2:  -0.9  s7:  -6.9  s8:  +4.3
+  rppo                    50     4     22.2 ±  0.8       52.3 ± 17.2            +28.6   s5: +38.3  s6: +54.4  s7: +18.8  s8:  +9.1
+  rppo_mg15               50     5     29.4 ±  2.9       28.7 ±  7.0             -2.2   s0:  -6.7  s1: +12.9  s2:  +0.5  s7:  -2.2  s8:  -8.2
+
+change = memory removed - normal (positive: more cars waiting without memory, i.e. the agent uses its memory)
+saved /home/comet/traffic-rl/runs/sweep/memory_test.csv
